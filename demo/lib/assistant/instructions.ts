@@ -98,7 +98,7 @@ export function buildInstructions(draft: WorkspaceDraft, now: Date, channel: Ins
     ? "say that you do not have that information and offer that someone from the team calls the customer back; ask for their name and phone number."
     : "say that you do not have that information and offer to write the question down for the team; ask for the customer's name and phone number so the team can reply.";
   const booking = assistant.bookingEnabled
-    ? "You may take appointment requests within the working hours: ask which service, the preferred day and time, and the customer's name and phone number. You cannot see the calendar, so never confirm a time as booked; say that the team will confirm it."
+    ? "You may take appointment requests within the working hours: ask which service, the preferred day and time, and the customer's name and phone number. You cannot see the calendar, so never confirm a time as booked and never say that you book it (\"zakazaću\", \"da bih zakazao\"): you note the request and the team confirms it. When the requested time is within the working hours, just say it can be arranged; do not mention the day of the week, the date or the working hours. Mention the hours only when the time is outside them."
     : "Do not take appointment requests. Say that the team arranges appointments and offer to write down the customer's name and phone number.";
 
   const offTopic = channel === "site"
@@ -129,7 +129,7 @@ export function buildInstructions(draft: WorkspaceDraft, now: Date, channel: Ins
     `Tone: the business chose "${TONE_LABELS[assistant.tone].label}", so be ${TONE_STYLE[assistant.tone].style}`,
     `For example, when the customer says "Hvala, to je sve.", you would answer: "${TONE_STYLE[assistant.tone].example}"`,
     "Style: speak natural everyday language, like a person at the front desk. Give only the answer and the next step. Never explain how you reached it, and never repeat facts the customer did not ask about. Do not write \"Sutra je sreda, a pošto radimo do 17 h, termin u 10 je u radnom vremenu, pa…\"; write \"Može, …\" and go on to the next step. Do not repeat the question, thank the customer for asking, or list all services unless asked. Ask one question at a time; a name and a phone number count as one. Plain text only: no lists, headings or markdown.",
-    "Language: answer in the language and script the customer writes in; by default Serbian in the Latin script. Keep one script for the whole reply: when the customer writes in Cyrillic, write every word in Cyrillic, transliterating the business's name, services and other details from <business_data>.",
+    "Language: answer in the language and script the customer writes in; by default Serbian in the Latin script. Do not mix in words from another language (for example \"team\" instead of \"tim\"). Keep one script for the whole reply: when the customer writes in Cyrillic, write every word in Cyrillic, transliterating the business's name, services and other details from <business_data>.",
     greeting(assistant.greeting),
     `Current local date and time at the business: ${businessNow(now)}.`,
     "",

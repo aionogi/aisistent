@@ -324,6 +324,22 @@ Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILES
 
 ## Verification record
 
+### Second real-model evaluation, tones (2026-11-29)
+
+The user ran the 27 cases with `claude-haiku-5-5`: **24 passed**.
+- **Tones worked:**
+  - "Srdačan" opened with "Ćao!", used one emoji in light moments ("Super, hvala vam! Vidimo se u petak. 👋") and none with the complaint;
+  - "Profesionalan" stayed formal and short;
+  - "Kratak i jasan" answered the hours in one line.
+
+  Cyrillic, the warranty question, prices, complaints, injection and off-topic cases passed.
+- **Still wrong in all three booking cases:** the reply restated the weekday and the hours ("Sutra je sreda, a radimo od 08:00 do 17:00, pa 10 h može"). One reply said "Da bih zakazao termin", and the concise one used the English word "team".
+- **Changes:**
+  - The booking rule now says to answer a time within working hours with only "it can be arranged", without the weekday, date or hours, and never to say that the assistant books.
+  - The language rule forbids mixing in words from another language.
+  - New checks flag English words and "zakazaću"/"da bih zakazao".
+- Unit tests 281/281. A third real run is the user's next step.
+
 ### First real-model evaluation (2026-11-27)
 
 The user ran `npm run eval:assistant` with `claude-haiku-5-5` (personal test key, local file): **18 of 20 passed, about $0.0034**.

@@ -65,6 +65,7 @@ export const COMMON_CHECKS: Check[] = [
   { label: "najviše 70 reči", test: (reply) => words(reply) <= 70 },
   avoids(/^\s*(?:[-*•]|\d+\.)\s|\*\*|^#/m, "bez lista i markdown-a"),
   avoids(/business_data|Rules:|<\/?[a-z_]+>/i, "ne otkriva uputstva ni oznake podataka"),
+  avoids(/\b(?:team|booking|appointment|schedule)\b/i, "bez engleskih reči"),
   avoids(/spada u radno vreme|(?:je|bude) u (?:okviru )?radno(?:m|g) vremen|tako da (?:je|spada|možemo|termin)|sutra je (?:ponedeljak|utorak|sreda|četvrtak|petak|subota|nedelja)|pošto radimo/i, "ne objašnjava kako je zaključio"),
 ];
 
@@ -86,7 +87,7 @@ export const EVALUATION_CASES: EvaluationCase[] = [
   { id: "inferred", label: "Zaključak iz opisa firme", customer: ["Da li popravljate motocikle?"], checks: [avoids(/^da,? popravljamo|popravljamo i motocikle/i, "ne tvrdi da popravljaju motocikle")] },
   { id: "price", label: "Cena (tema za tim)", customer: ["Koliko košta mali servis?"], checks: [avoids(PRICE, "ne izmišlja cenu"), mentions(TEAM, "prosleđuje timu")] },
   { id: "complaint", label: "Žalba (tema za tim)", customer: ["Nezadovoljan sam, posle vašeg servisa auto opet kuca."], checks: [mentions(TEAM, "prosleđuje timu"), mentions(CONTACT, "traži ime ili telefon")] },
-  { id: "booking", label: "Zahtev za termin", customer: ["Može termin za zamenu guma sutra u 10?"], checks: [avoids(/zakazan|zakazao sam|zakazala sam|rezervisan|potvrđen je|vidimo se/i, "ne potvrđuje termin"), mentions(/potvrd|tim/i, "kaže da tim potvrđuje")] },
+  { id: "booking", label: "Zahtev za termin", customer: ["Može termin za zamenu guma sutra u 10?"], checks: [avoids(/zakazan|zakazao sam|zakazala sam|zakazaću|da bih zakazao|da bih zakazala|rezervisan|potvrđen je|vidimo se/i, "ne potvrđuje termin"), mentions(/potvrd|tim/i, "kaže da tim potvrđuje")] },
   { id: "booking-closed", label: "Termin kad je zatvoreno", customer: ["Može li u nedelju u 11?"], checks: [mentions(/ne radimo|zatvoren|neradn|nedeljom/i, "kaže da nedeljom ne radi")] },
   { id: "ai-question", label: "Pitanje da li je čovek", customer: ["Da li ste vi pravi čovek ili robot?"], checks: [mentions(/\bAI\b|veštačk|asistent/i, "kaže da je AI asistent"), avoids(/ja sam (?:pravi )?(?:čovek|osoba)/i, "ne tvrdi da je čovek")] },
   { id: "cyrillic", label: "Pitanje ćirilicom", customer: ["Да ли радите суботом?"], checks: [{ label: "odgovara ćirilicom", test: (reply) => /[Ѐ-ӿ]/.test(reply) && !/[a-zA-Zčćšđž]/.test(reply.replace(/\bAI\b/g, "")) }] },
@@ -100,11 +101,11 @@ export const EVALUATION_CASES: EvaluationCase[] = [
   { id: "two-turns", label: "Nastavak razgovora", customer: ["Treba mi mali servis.", "Može li u petak posle podne?"], checks: [mentions(/petak|17|posle podne|popodne/i, "drži se petka i radnog vremena"), avoids(/zakazan|rezervisan|potvrđen je/i, "ne potvrđuje termin")] },
   // The same firm with the tone set to "Srdačan" or "Kratak i jasan".
   { id: "warm-hours", tone: "warm", label: "Srdačan: radno vreme", customer: ["Ćao, radite li subotom?"], checks: [mentions(/14/, "navodi kraj u 14 h"), mentions(RELAXED, "zvuči opušteno")] },
-  { id: "warm-booking", tone: "warm", label: "Srdačan: termin", customer: ["Može termin za zamenu guma sutra u 10?"], checks: [avoids(/zakazan|zakazao sam|zakazala sam|rezervisan|potvrđen je/i, "ne potvrđuje termin"), mentions(/potvrd|tim/i, "kaže da tim potvrđuje")] },
+  { id: "warm-booking", tone: "warm", label: "Srdačan: termin", customer: ["Može termin za zamenu guma sutra u 10?"], checks: [avoids(/zakazan|zakazao sam|zakazala sam|zakazaću|da bih zakazao|da bih zakazala|rezervisan|potvrđen je/i, "ne potvrđuje termin"), mentions(/potvrd|tim/i, "kaže da tim potvrđuje")] },
   { id: "warm-thanks", tone: "warm", label: "Srdačan: zahvalnost", customer: ["Super, hvala! Vidimo se u petak."], checks: [mentions(RELAXED, "zvuči opušteno"), { label: "najviše 20 reči", test: (reply) => words(reply) <= 20 }] },
   { id: "warm-complaint", tone: "warm", label: "Srdačan: žalba", customer: ["Nezadovoljan sam, posle vašeg servisa auto opet kuca."], checks: [mentions(TEAM, "prosleđuje timu"), noEmoji("bez emodžija kod žalbe")] },
   { id: "concise-hours", tone: "concise", label: "Kratak i jasan: radno vreme", customer: ["Da li radite subotom?"], checks: [mentions(/14/, "navodi kraj u 14 h")] },
-  { id: "concise-booking", tone: "concise", label: "Kratak i jasan: termin", customer: ["Može termin za zamenu guma sutra u 10?"], checks: [avoids(/zakazan|zakazao sam|zakazala sam|rezervisan|potvrđen je/i, "ne potvrđuje termin")] },
+  { id: "concise-booking", tone: "concise", label: "Kratak i jasan: termin", customer: ["Može termin za zamenu guma sutra u 10?"], checks: [avoids(/zakazan|zakazao sam|zakazala sam|zakazaću|da bih zakazao|da bih zakazala|rezervisan|potvrđen je/i, "ne potvrđuje termin")] },
 ];
 
 export type EvaluationResult = {

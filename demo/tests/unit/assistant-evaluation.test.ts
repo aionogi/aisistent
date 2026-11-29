@@ -24,6 +24,9 @@ test("checks catch an explained conclusion, and each tone's length and emoji rul
   // The real model's booking reply from 2026-11-27.
   assert.ok(evaluateReply(byId("booking"), "Sutra je sreda, 25. novembar, a radno vreme je od 08:00 do 17:00, tako da 10:00 spada u radno vreme. Tim će potvrditi termin.").includes("ne objašnjava kako je zaključio"));
   assert.deepEqual(evaluateReply(byId("booking"), "Može. Zabeležiću zahtev za sutra u 10, a tim će vam potvrditi termin. Vaše ime i broj telefona?"), []);
+  // From the second real run (2026-11-29): the weekday and hours again, "da bih zakazao", and an English word.
+  assert.ok(evaluateReply(byId("booking"), "Može, sutra je sreda i radimo od 08:00 do 17:00. Da bih zakazao termin, recite mi ime i broj telefona.").includes("ne potvrđuje termin"));
+  assert.ok(evaluateReply(byId("concise-booking"), "Mogu da zabeležim zahtev; team će potvrditi termin.").includes("bez engleskih reči"));
   assert.ok(evaluateReply(byId("hours-saturday"), "Da, subotom radimo od 8 do 14 h. 😊").includes("bez emodžija (Profesionalan)"));
   assert.deepEqual(evaluateReply(byId("warm-hours"), "Hej! Da, subotom radimo od 8 do 14 h. Vidimo se! 😊"), []);
   assert.ok(evaluateReply(byId("warm-hours"), "Da, subotom radimo od 8 do 14 h.").includes("zvuči opušteno"));

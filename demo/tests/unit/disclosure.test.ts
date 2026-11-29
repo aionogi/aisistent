@@ -30,6 +30,7 @@ test("the first reply discloses AI when the greeting did not, and replies give t
   assert.ok(plain.includes("Never explain how you reached it"));
   assert.ok(plain.includes("Ask one question at a time"));
   assert.ok(plain.includes("when the customer writes in Cyrillic, write every word in Cyrillic"));
+  assert.ok(plain.includes("Do not mix in words from another language"));
 
   draft.assistant = { ...draft.assistant, greeting: "Zdravo! Ja sam Lena, AI asistent." };
   assert.ok(!buildInstructions(draft, new Date()).includes("That greeting did not say"));
@@ -49,6 +50,9 @@ test("each tone the firm chooses sets its own style, length and emoji rule", () 
   assert.ok(warm.includes("unless they address you informally (ti)"));
   const concise = withTone("concise");
   assert.ok(concise.includes('the business chose "Kratak i jasan"') && concise.includes("about 20 words at most") && concise.includes("no emoji"));
+  // A time within the working hours gets "it can be arranged", never the weekday and hours back.
+  const booking = buildInstructions({ ...draft, assistant: { ...draft.assistant, bookingEnabled: true } }, new Date("2026-11-27T10:00:00Z"));
+  assert.ok(booking.includes("do not mention the day of the week, the date or the working hours") && booking.includes("never say that you book it"));
   // Only the chosen tone's style is in the instructions.
   assert.ok(!professional.includes("Vidimo se!") && !concise.includes("one fitting emoji"));
 });
