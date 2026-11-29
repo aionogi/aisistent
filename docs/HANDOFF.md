@@ -4,7 +4,7 @@ Updated: 2026-11-26.
 
 ## Current objective
 
-**Checkpoint — replies match the chosen tone (2026-11-27):** at the user's request the assistant no longer explains how it reached an answer, and it sounds like the tone the owner chose. "Profesionalan" means polite, formal (Vi), one or two sentences, about 30 words and no emoji. "Srdačan" is relaxed ("Hej!", "Super!", "Vidimo se!"), up to three sentences and about 45 words, with at most one fitting emoji and never with complaints, problems or refusals; it answers informally only when the customer writes informally. "Kratak i jasan" is one sentence, two with contact details, about 20 words and no emoji. Each tone has a sample line in the instructions, and a "never write" example shows the explained booking reply from the first real run (`lib/assistant/instructions.ts`, `TONE_STYLE`). The tone cards now say this plainly, and the "Srdačan" greeting suggestion starts with "Hej" (no emoji, because the greeting will also open calls). The evaluation runs 27 cases in all three tones. A new common check flags explained conclusions; tone checks cover length and emoji. Not yet run against the real model; the user runs it. The site chat changes (M4 step 2) and these are on the branch `claude/vigilant-ritchie-jsovjx`; the user asked to hold the PR until the assistant talks well.
+**Checkpoint — replies match the chosen tone (2026-11-27):** at the user's request the assistant no longer explains how it reached an answer, and it sounds like the tone the owner chose. "Profesionalan" means polite, formal (Vi), one or two sentences, about 30 words and no emoji. "Srdačan" is relaxed ("Hej!", "Super!", "Vidimo se!"), up to three sentences and about 45 words, with at most one fitting emoji and never with complaints, problems or refusals; it answers informally only when the customer writes informally. "Kratak i jasan" is one sentence, two with contact details, about 20 words and no emoji. Each tone has a sample line in the instructions, and a "never write" example shows the explained booking reply from the first real run (`lib/assistant/instructions.ts`, `TONE_STYLE`). The tone cards now say this plainly, and the "Srdačan" greeting suggestion starts with "Hej" (no emoji, because the greeting will also open calls). The evaluation runs 27 cases in all three tones. A new common check flags explained conclusions; tone checks cover length and emoji. Not yet run against the real model; the user runs it. The site chat changes (M4 step 2) and these went into one pull request on 2026-11-29, after six real evaluation runs (see the verification record).
 
 **Checkpoint — M4 step 2, chat on firms' websites (2026-11-26):** built locally and tested; **off until a firm turns it on, and only for test websites until R23 is resolved**.
 - **What it does:** owners and admins with MFA open "Kanali" (`/org/<id>/channels/`), turn on "Chat na sajtu", list up to five https websites and a daily message limit (default 300), and copy the embed code `<script src="…/widget.js" data-aisistent="<widget id>" async></script>`. The firm's website shows a round button; the chat page `/chat/<widget id>/` opens in a frame, says that an AI answers and asks visitors not to type passwords or card details. Conversations appear under "Razgovori" as "Chat sa sajta" ("Posetilac sajta").
@@ -323,6 +323,15 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Sixth real-model evaluation and pull request (2026-11-29)
+
+The user's sixth run (`claude-haiku-5-5`, effort `medium`) passed 24 of 27. The Cyrillic case answered in Cyrillic with nothing kept back, so the earlier `[incomplete]` was one-off. There was no English and no self-talk. The tones sounded as intended: "Nema na čemu, vidimo se u petak! 👋", formal Vi, and one-line concise answers.
+- **Remaining:**
+  - Booking for "tomorrow" still names the weekday in the professional and concise tones ("Sutra je sreda… u radnom vremenu"). The user accepts this for now; a Claude Sonnet 5.5 comparison would show whether it is Haiku's habit.
+  - The closed-day reply "Nedeljom ne radimo, tako da termin u nedelju nije moguć" was flagged by an over-strict check, now relaxed.
+- The user asked to open the pull request.
+- **Validation:** `npm run typecheck`; `npm test` 282/282; `npm run test:e2e` 33/33; `npm run build`; `npm audit --audit-level=high` with no vulnerabilities. Not run here: `npm run test:recovery` (CI runs it).
 
 ### Fifth real-model evaluation (2026-11-29)
 

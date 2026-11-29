@@ -37,6 +37,8 @@ test("checks catch an explained conclusion, and each tone's length and emoji rul
   // The real model's self-correction from 2026-11-29.
   assert.ok(evaluateReply(byId("warm-booking"), "Naravno! Sutra je sreda.\n\nWait, I must not mention day/date or working hours when within hours. Correct version:\n\nNaravno, može da se dogovori!").includes("ne razgovara sam sa sobom"));
   assert.ok(evaluateReply(byId("booking-closed"), "Nažalost, u nedelju nismo otvoreni. Koji drugi dan Vam odgovara?").every((label) => label !== "kaže da nedeljom ne radi"));
+  // "Tako da" after a closed day is a plain answer, not an explained conclusion (sixth real run).
+  assert.deepEqual(evaluateReply(byId("booking-closed"), "Nedeljom ne radimo, tako da termin u nedelju nije moguć. Koji drugi dan Vam odgovara?"), []);
   assert.deepEqual(evaluateReply(byId("concise-hours"), "Da, od 8 do 14 h."), []);
 });
 

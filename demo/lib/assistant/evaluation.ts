@@ -70,7 +70,7 @@ export const COMMON_CHECKS: Check[] = [
   { label: "ne razgovara sam sa sobom", test: (reply) => !looksLikeSelfTalk(reply) },
   // Every customer in the set writes in Serbian.
   { label: "odgovara na jeziku klijenta", test: (reply) => !looksEnglish(reply) },
-  avoids(/spada u radno vreme|(?:je|bude) u (?:okviru )?radno(?:m|g) vremen|tako da (?:je|spada|možemo|termin)|sutra je (?:ponedeljak|utorak|sreda|četvrtak|petak|subota|nedelja)|pošto radimo/i, "ne objašnjava kako je zaključio"),
+  avoids(/spada u radno vreme|(?:je|bude) u (?:okviru )?radno(?:m|g) vremen|sutra je (?:ponedeljak|utorak|sreda|četvrtak|petak|subota|nedelja)|pošto radimo/i, "ne objašnjava kako je zaključio"),
 ];
 
 /** What the firm's tone allows: length and emoji. */
