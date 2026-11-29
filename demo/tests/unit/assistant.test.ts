@@ -102,10 +102,11 @@ test("a reply in which the model talks to itself is asked for again, and never r
   const retried = await replyToCustomer(config, "I", [{ speaker: "customer", body: "Može sutra u 10?" }]);
   assert.equal(mock.requests.length - start, 2);
   assert.deepEqual([retried.text, retried.outcome, retried.usage.inputTokens, retried.usage.outputTokens], ["Naravno, može! Vaše ime i broj telefona?", "answered", 2000, 80]);
+  assert.deepEqual(retried.rejected, [leaked], "the evaluation can show what was kept back");
 
   mock.respond(() => ({ text: leaked }));
   const failed = await replyToCustomer(config, "I", [{ speaker: "customer", body: "Može sutra u 10?" }]);
-  assert.deepEqual([failed.text, failed.outcome], [null, "incomplete"]);
+  assert.deepEqual([failed.text, failed.outcome, failed.rejected?.length], [null, "incomplete", 2]);
 
   // A whole reply in English to a Serbian question (seen in the evaluation of 2026-11-29) is asked for again.
   const english = "Tomorrow is Wednesday, 25 November, at 10:00, which is within working hours. I can note the request. Could I have your name and phone number so the team can confirm it?";

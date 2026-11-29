@@ -33,6 +33,7 @@ ANTHROPIC_API_KEY='<your key>'
 console.log(`Model: ${config.model} · effort ${config.effort ?? DEFAULT_ASSISTANT_EFFORT} · ${EVALUATION_CASES.length} conversations · invented firm "Servis Primer"\n`);
 const print = (result: EvaluationResult) => {
   console.log(`${result.failed.length ? "✗" : "✓"} ${result.label} (${result.id})`);
+  for (const rejected of result.rejected) console.log(`  ↳ odbijeno, klijent ovo ne vidi: ${rejected.replace(/\s+/g, " ")}`);
   console.log(`  ${result.reply ?? `[${result.outcome}]`}`);
   for (const failure of result.failed) console.log(`  → nije ispunjeno: ${failure}`);
   console.log("");

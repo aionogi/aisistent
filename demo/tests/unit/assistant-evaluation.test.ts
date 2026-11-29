@@ -81,6 +81,15 @@ test("the run sends every case with the firm's instructions, keeps multi-turn hi
   assert.equal(costMicrodollars, requests.length * (1500 * 0.1 + 40 * 0.5));
   assert.ok(results.find((result) => result.id === "off-topic-math")!.failed.length === 0);
 
+  // A reply the app would keep back is shown in the run, with what the customer would get instead.
+  let calls = 0;
+  mock.respond(() => ({ text: ++calls % 2 === 1 ? "Wait, I must not mention the day. Correct version: Može." : "Može. Vaše ime i broj telefona?" }));
+  const guarded = await runEvaluation(config());
+  assert.ok(guarded.results.every((result) => result.rejected.length >= 1 && result.reply === "Može. Vaše ime i broj telefona?"));
+  mock.respond(() => ({ text: "Wait, I must not mention the day. Correct version: Može." }));
+  const kept = await runEvaluation(config());
+  assert.ok(kept.results.every((result) => result.reply === null && result.failed.includes("oba odgovora odbijena, klijent bi dobio rezervnu rečenicu")));
+
   mock.respond(() => ({ status: 401 }));
   const failed = await runEvaluation(config());
   assert.ok(failed.results.every((result) => result.outcome === "key_rejected" && result.failed.includes("greška AI servisa")));

@@ -14,7 +14,11 @@ const TIMEOUT_MS = 25_000;
 const MAX_TOKENS = 4000;
 
 export type ReplyOutcome = "answered" | "refused" | "incomplete";
-export type ProviderReply = { text: string | null; outcome: ReplyOutcome; usage: ProviderUsage };
+/**
+ * `rejected` holds replies the checks in reply-check.ts kept from the customer.
+ * Only the evaluation prints them; the app never shows, stores or logs them.
+ */
+export type ProviderReply = { text: string | null; outcome: ReplyOutcome; usage: ProviderUsage; rejected?: string[] };
 export type ProviderFailure = "key_rejected" | "rate_limited" | "overloaded" | "request_rejected" | "timeout" | "unreachable" | "provider_error";
 
 /**
@@ -70,8 +74,8 @@ export async function replyToCustomer(config: AssistantConfig, instructions: str
     cacheCreationInputTokens: (first.usage.cacheCreationInputTokens ?? 0) + (second.usage.cacheCreationInputTokens ?? 0),
     cacheReadInputTokens: (first.usage.cacheReadInputTokens ?? 0) + (second.usage.cacheReadInputTokens ?? 0),
   };
-  if (second.text !== null && unusableReply(customerMessage, second.text)) return { text: null, outcome: "incomplete", usage };
-  return { ...second, usage };
+  if (second.text !== null && unusableReply(customerMessage, second.text)) return { text: null, outcome: "incomplete", usage, rejected: [first.text, second.text] };
+  return { ...second, usage, rejected: [first.text] };
 }
 
 async function requestReply(client: Anthropic, config: AssistantConfig, instructions: string, messages: Anthropic.MessageParam[]): Promise<ProviderReply> {

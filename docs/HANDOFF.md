@@ -324,6 +324,16 @@ Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILES
 
 ## Verification record
 
+### Fifth real-model evaluation (2026-11-29)
+
+The user's fifth run (`claude-haiku-5-5`, effort `medium`) passed 23 of 27, with no English and no self-talk.
+- **Misses:**
+  - two booking replies still name the weekday ("Sutra je sreda…"), which the user accepts;
+  - the warm thanks ran 21 words;
+  - the Cyrillic question ended `[incomplete]`: both replies were kept back by `reply-check.ts`, or the model returned no text.
+- The run did not show which, so `ProviderReply.rejected` now carries the kept-back replies (never shown, stored or logged by the app). The evaluation prints them as "odbijeno, klijent ovo ne vidi" and names the case "oba odgovora odbijena".
+- **Next:** the user's next run shows the Cyrillic case's rejected text. If it is a script self-correction, relax the "every word in Cyrillic" rule. Comparing `claude-sonnet-5-5` would show whether the weekday habit is Haiku's.
+
 ### Fourth real-model evaluation: one reply in English (2026-11-29)
 
 The user's fourth run (`claude-haiku-5-5`, effort `medium`) passed 22 of 27. The user judged the remaining word-count and single-word misses acceptable ("Srdačan" thanks at 25 words, "termin" in Latin inside a Cyrillic reply, a 47-word closed-day answer, and "Sutra je sreda" once in a booking). The one real fault: "Kratak i jasan" answered a Serbian booking question entirely in English ("Tomorrow is Wednesday… Could I have your name and phone number…"). The instructions are in English, and the model slipped into their language.

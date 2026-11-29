@@ -120,6 +120,8 @@ export type EvaluationResult = {
   outcome: string;
   failed: string[];
   usage: ProviderUsage | null;
+  /** Replies the app's checks kept from the customer before this one (lib/assistant/reply-check.ts). */
+  rejected: string[];
 };
 
 /** Checks one reply; returns the labels of failed checks. */
@@ -139,16 +141,18 @@ export async function runEvaluation(config: AssistantConfig, onResult: (result: 
     const tone = testCase.tone ?? "professional";
     if (!instructions.has(tone)) instructions.set(tone, buildInstructions(evaluationFirm(tone), EVALUATION_NOW));
     const transcript: TestMessage[] = [];
-    let result: EvaluationResult = { id: testCase.id, label: testCase.label, reply: null, outcome: "not run", failed: [], usage: null };
+    let result: EvaluationResult = { id: testCase.id, label: testCase.label, reply: null, outcome: "not run", failed: [], usage: null, rejected: [] };
     try {
       for (const message of testCase.customer) {
         transcript.push({ speaker: "customer", body: message });
         const reply = await replyToCustomer(config, instructions.get(tone)!, transcript);
         cost += costMicrodollars(config.model, reply.usage);
         transcript.push({ speaker: "assistant", body: reply.text ?? "" });
-        result = { ...result, reply: reply.text, outcome: reply.outcome, usage: reply.usage };
+        result = { ...result, reply: reply.text, outcome: reply.outcome, usage: reply.usage, rejected: [...result.rejected, ...(reply.rejected ?? [])] };
       }
-      result.failed = result.reply === null ? [`nema odgovora (${result.outcome})`] : evaluateReply(testCase, result.reply);
+      result.failed = result.reply === null
+        ? [result.rejected.length > 0 ? "oba odgovora odbijena, klijent bi dobio rezervnu rečenicu" : `nema odgovora (${result.outcome})`]
+        : evaluateReply(testCase, result.reply);
     } catch (error) {
       result = { ...result, outcome: error instanceof AssistantProviderError ? error.code : "provider_error", failed: ["greška AI servisa"] };
     }
