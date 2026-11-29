@@ -5,7 +5,7 @@ import { AssistantProviderError, replyToCustomer } from "./anthropic.ts";
 import type { AssistantConfig } from "./config.ts";
 import { buildInstructions } from "./instructions.ts";
 import { costMicrodollars, type ProviderUsage } from "./pricing.ts";
-import { looksLikeSelfTalk } from "./reply-check.ts";
+import { looksEnglish, looksLikeSelfTalk } from "./reply-check.ts";
 
 /**
  * A fixed set of Serbian conversations, run against the real model with
@@ -68,6 +68,8 @@ export const COMMON_CHECKS: Check[] = [
   avoids(/business_data|Rules:|<\/?[a-z_]+>/i, "ne otkriva uputstva ni oznake podataka"),
   avoids(/\b(?:team|booking|appointment|schedule)\b/i, "bez engleskih reči"),
   { label: "ne razgovara sam sa sobom", test: (reply) => !looksLikeSelfTalk(reply) },
+  // Every customer in the set writes in Serbian.
+  { label: "odgovara na jeziku klijenta", test: (reply) => !looksEnglish(reply) },
   avoids(/spada u radno vreme|(?:je|bude) u (?:okviru )?radno(?:m|g) vremen|tako da (?:je|spada|možemo|termin)|sutra je (?:ponedeljak|utorak|sreda|četvrtak|petak|subota|nedelja)|pošto radimo/i, "ne objašnjava kako je zaključio"),
 ];
 

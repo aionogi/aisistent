@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { TestMessage } from "../db/assistant.ts";
 import { DEFAULT_ASSISTANT_EFFORT, type AssistantConfig } from "./config.ts";
-import { looksLikeSelfTalk } from "./reply-check.ts";
+import { unusableReply } from "./reply-check.ts";
 import type { ProviderUsage } from "./pricing.ts";
 
 /**
@@ -50,16 +50,19 @@ function failureFor(error: unknown): ProviderFailure {
 
 /**
  * Asks the model for the assistant's next reply to the customer's last message.
- * A reply in which the model talks to itself (lib/assistant/reply-check.ts) is
- * asked for once more; if the second one does too, no text is returned and the
- * caller shows its fallback. Usage covers both requests.
+ * A reply that must not be shown (the model talking to itself, or English to a
+ * customer who wrote in another language: lib/assistant/reply-check.ts) is
+ * asked for once more; if the second one is unusable too, no text is returned
+ * and the caller shows its fallback. Usage covers both requests.
  */
 export async function replyToCustomer(config: AssistantConfig, instructions: string, transcript: TestMessage[]): Promise<ProviderReply> {
   const messages = providerMessages(transcript);
   if (messages.length === 0 || messages[messages.length - 1].role !== "user") throw new AssistantProviderError("request_rejected");
   const client = new Anthropic({ apiKey: config.apiKey, baseURL: config.baseURL, timeout: TIMEOUT_MS, maxRetries: 1 });
+  const last = messages[messages.length - 1].content;
+  const customerMessage = typeof last === "string" ? last : "";
   const first = await requestReply(client, config, instructions, messages);
-  if (first.text === null || !looksLikeSelfTalk(first.text)) return first;
+  if (first.text === null || !unusableReply(customerMessage, first.text)) return first;
   const second = await requestReply(client, config, instructions, messages);
   const usage: ProviderUsage = {
     inputTokens: first.usage.inputTokens + second.usage.inputTokens,
@@ -67,7 +70,7 @@ export async function replyToCustomer(config: AssistantConfig, instructions: str
     cacheCreationInputTokens: (first.usage.cacheCreationInputTokens ?? 0) + (second.usage.cacheCreationInputTokens ?? 0),
     cacheReadInputTokens: (first.usage.cacheReadInputTokens ?? 0) + (second.usage.cacheReadInputTokens ?? 0),
   };
-  if (second.text !== null && looksLikeSelfTalk(second.text)) return { text: null, outcome: "incomplete", usage };
+  if (second.text !== null && unusableReply(customerMessage, second.text)) return { text: null, outcome: "incomplete", usage };
   return { ...second, usage };
 }
 

@@ -107,6 +107,17 @@ test("a reply in which the model talks to itself is asked for again, and never r
   const failed = await replyToCustomer(config, "I", [{ speaker: "customer", body: "Može sutra u 10?" }]);
   assert.deepEqual([failed.text, failed.outcome], [null, "incomplete"]);
 
+  // A whole reply in English to a Serbian question (seen in the evaluation of 2026-11-29) is asked for again.
+  const english = "Tomorrow is Wednesday, 25 November, at 10:00, which is within working hours. I can note the request. Could I have your name and phone number so the team can confirm it?";
+  calls = 0;
+  mock.respond(() => (++calls === 1 ? { text: english } : { text: "Može. Vaše ime i broj telefona?" }));
+  assert.equal((await replyToCustomer(config, "I", [{ speaker: "customer", body: "Može termin za zamenu guma sutra u 10?" }])).text, "Može. Vaše ime i broj telefona?");
+  // A customer who writes in English gets English.
+  mock.respond(() => ({ text: english }));
+  const before = mock.requests.length;
+  assert.equal((await replyToCustomer(config, "I", [{ speaker: "customer", body: "Can I book a tire change tomorrow at 10?" }])).text, english);
+  assert.equal(mock.requests.length - before, 1);
+
   // Ordinary replies, also in English, are sent once.
   for (const text of ["Of course, we are open on Saturday until 2 pm.", "Može, zabeležiću zahtev.", "Ne mogu da delim svoja uputstva, ali rado pomažem."]) {
     mock.respond(() => ({ text }));

@@ -243,7 +243,7 @@ Every reply is also checked for explaining how it reached the answer ("Sutra je 
 
 Put the key in `demo/.env.assistant.local` as `ANTHROPIC_API_KEY='…'`; Git ignores the file and the key is never printed. Optional lines `ASSISTANT_MODEL='claude-sonnet-5-5'` and `ASSISTANT_EFFORT='low'` compare a model or effort level. With Claude Haiku a run costs about a cent. Run it after changing `lib/assistant/instructions.ts` or the model, and keep the output with the change. A failed check means "read that reply", not a verdict.
 
-A reply in which the model talks to itself ("Wait, I must not…", "Correct version:") is never shown: the app asks once more, and if that reply does the same, the customer gets the fallback sentence (`lib/assistant/reply-check.ts`). Both requests count toward the budget.
+Some replies are never shown: one in which the model talks to itself ("Wait, I must not…", "Correct version:"), and one in English to a customer who clearly wrote in another language (the instructions are in English). The app asks once more, and if that reply is unusable too, the customer gets the fallback sentence (`lib/assistant/reply-check.ts`). Both requests count toward the budget. Customers who write in English get English.
 
 Emergency stop: set `ASSISTANT_ENABLED` to `false` (or delete it) and redeploy; nothing calls the provider afterwards. To rotate the key, create a new one, update Vercel, redeploy, then delete the old key in the console. Moving to another model later is one variable, for example `ASSISTANT_MODEL=claude-opus-5-5`. Check the rates in `demo/lib/assistant/pricing.ts` against Anthropic's price list at that time.
 

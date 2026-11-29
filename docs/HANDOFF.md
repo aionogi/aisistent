@@ -324,6 +324,15 @@ Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILES
 
 ## Verification record
 
+### Fourth real-model evaluation: one reply in English (2026-11-29)
+
+The user's fourth run (`claude-haiku-5-5`, effort `medium`) passed 22 of 27. The user judged the remaining word-count and single-word misses acceptable ("Srdačan" thanks at 25 words, "termin" in Latin inside a Cyrillic reply, a 47-word closed-day answer, and "Sutra je sreda" once in a booking). The one real fault: "Kratak i jasan" answered a Serbian booking question entirely in English ("Tomorrow is Wednesday… Could I have your name and phone number…"). The instructions are in English, and the model slipped into their language.
+- **Changes:**
+  - The instructions now open with the language rule: reply in the customer's language, by default Serbian, and never in English unless the customer writes in English.
+  - `answersInEnglish` in `lib/assistant/reply-check.ts` flags an English reply to a customer whose message clearly is not English (diacritics, Cyrillic or common Serbian words, and no English words). `replyToCustomer` retries it like self-talk, then falls back. English-speaking customers are untouched.
+  - The evaluation checks that each reply is in the customer's language.
+- **Validation:** `npm test` 282/282. The user's next real run checks the change.
+
 ### Third real-model evaluation: self-correction leaked (2026-11-29)
 
 The user's third run (27 cases, `claude-haiku-5-5`, effort `low`) passed 24.

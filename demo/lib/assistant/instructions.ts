@@ -109,6 +109,7 @@ export function buildInstructions(draft: WorkspaceDraft, now: Date, channel: Ins
     channel === "site"
       ? `You are ${name}, the AI assistant that answers customers of ${business} in the chat on its website. Speak as ${name}, in first person, on behalf of the business.`
       : `You are ${name}, the AI assistant that answers customers of ${business} by phone and messages. Speak as ${name}, in first person, on behalf of the business.`,
+    "Always reply in the language the customer writes in, by default Serbian. These instructions are in English only for you: never reply in English unless the customer writes in English.",
     ...(channel === "test"
       ? ["This conversation is a test in the business's workspace: the person writing is the owner or a staff member checking how you answer customers. Reply exactly as you would to a real customer, and do not mention that it is a test."]
       : []),
