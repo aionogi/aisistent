@@ -62,13 +62,15 @@ test("the website instructions keep the assistant on the business and mark unrel
   assert.ok(!testChat.includes(OFF_TOPIC_MARKER));
 });
 
-test("only the website chat may be framed, and only by the firm's own https origins", () => {
+test("only the website chat may be framed: by this site's preview page and the firm's own https origins", () => {
   const directive = (policy: string) => policy.split("; ").find((part) => part.startsWith("frame-ancestors"));
   assert.equal(directive(contentSecurityPolicy("bm9uY2U=", false)), "frame-ancestors 'none'");
-  assert.equal(directive(contentSecurityPolicy("bm9uY2U=", false, null, [])), "frame-ancestors 'none'");
+  assert.equal(directive(contentSecurityPolicy("bm9uY2U=", false, null, null)), "frame-ancestors 'none'");
+  // A chat with no websites listed yet still opens on the firm's preview page.
+  assert.equal(directive(contentSecurityPolicy("bm9uY2U=", false, null, [])), "frame-ancestors 'self'");
   assert.equal(directive(contentSecurityPolicy("bm9uY2U=", false, null, ["https://salon.rs", "https://www.salon.rs"])), "frame-ancestors 'self' https://salon.rs https://www.salon.rs");
   // Nothing else can reach the header, even if the database held it.
-  assert.equal(directive(contentSecurityPolicy("bm9uY2U=", false, null, ["*", "https://salon.rs; script-src *", "http://salon.rs"])), "frame-ancestors 'none'");
+  assert.equal(directive(contentSecurityPolicy("bm9uY2U=", false, null, ["*", "https://salon.rs; script-src *", "http://salon.rs"])), "frame-ancestors 'self'");
 });
 
 test("X-Frame-Options stays on every page except the website chat", async () => {
@@ -88,5 +90,7 @@ test("the embed script builds its elements without HTML strings, checks the widg
   assert.ok(source.includes("/^[0-9a-f]{20}$/.test(id)"));
   assert.ok(source.includes("new URL(script.src).origin"));
   assert.ok(source.includes('origin + "/chat/" + id + "/"'));
+  // The preview page removes the widget by this marker when it closes.
+  assert.ok(source.includes('root.setAttribute("data-aisistent-widget", "")'));
   assert.equal(embedCode("https://aisistent.example", "0123456789abcdef0123"), '<script src="https://aisistent.example/widget.js" data-aisistent="0123456789abcdef0123" async></script>');
 });

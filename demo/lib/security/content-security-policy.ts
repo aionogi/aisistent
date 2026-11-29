@@ -8,8 +8,9 @@
  * Development keeps 'unsafe-inline' for styles and 'unsafe-eval' for scripts,
  * which the Next.js dev overlay and hot reloading need.
  * `reportingOrigin` is the error-reporting host, when one is configured.
- * `frameAncestors` are the websites that may frame the page: only a firm's
- * website chat (app/chat) passes them; every other page refuses framing.
+ * `frameAncestors` is set only for a firm's website chat (app/chat): this
+ * site itself (the firm's preview page) and the websites the firm listed may
+ * frame it. Null, for every other page, refuses framing.
  */
 export function contentSecurityPolicy(nonce: string, development: boolean, reportingOrigin?: string | null, frameAncestors?: readonly string[] | null): string {
   // Only exact https origins (normalized by lib/site-chat/policy.ts and checked again in the database) reach the header.
@@ -24,7 +25,7 @@ export function contentSecurityPolicy(nonce: string, development: boolean, repor
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    ancestors.length > 0 ? `frame-ancestors 'self' ${ancestors.join(" ")}` : "frame-ancestors 'none'",
+    frameAncestors ? ["frame-ancestors 'self'", ...ancestors].join(" ") : "frame-ancestors 'none'",
     ...(development ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }

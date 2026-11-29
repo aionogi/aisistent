@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Globe, ShieldCheck } from "lucide-react";
+import { Check, Copy, Eye, Globe, ShieldCheck } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 import type { SiteChatState } from "../../../app/(platform)/org/[organizationId]/(shell)/channels/actions";
 import { DEFAULT_DAILY_MESSAGE_LIMIT, embedCode, MAX_ALLOWED_ORIGINS, MAX_DAILY_MESSAGE_LIMIT, MAX_SITE_CONVERSATION_MESSAGES, MIN_DAILY_MESSAGE_LIMIT, OFF_TOPIC_LIMIT } from "../../../lib/site-chat/policy";
@@ -56,14 +56,14 @@ function SettingsForm({ settings, save }: { settings: SiteChatSettingsView | nul
         <span className={forms.switchTrack} aria-hidden="true"><span /></span>
         <span className={forms.choiceText}>
           <strong>Chat na sajtu</strong>
-          <span>{enabled ? "Uključeno: posetioci vaših sajtova pišu asistentu." : "Isključeno: chat na sajtu prikazuje da nije dostupan."}</span>
+          <span>{!enabled ? "Isključeno: chat na sajtu prikazuje da nije dostupan." : origins.trim() ? "Uključeno: posetioci vaših sajtova pišu asistentu." : "Uključeno: za sada samo na probnoj stranici, dok ne upišete sajt."}</span>
         </span>
       </label>
       <div className={forms.field}>
         <label htmlFor="site-origins" className={forms.label}>Sajtovi na kojima se chat prikazuje</label>
         <textarea id="site-origins" name="origins" rows={3} maxLength={2000} spellCheck={false} autoComplete="off" disabled={pending}
           value={origins} onChange={(event) => setOrigins(event.target.value)} placeholder={"salon.rs\nwww.salon.rs"} aria-describedby="site-origins-hint" />
-        <p id="site-origins-hint" className={forms.hint}>Do {MAX_ALLOWED_ORIGINS} adresa, jedna po redu. Adresa sa „www“ i bez njega su različite, pa upišite obe ako sajt radi na obe. Samo sajtovi sa https.</p>
+        <p id="site-origins-hint" className={forms.hint}>Do {MAX_ALLOWED_ORIGINS} adresa, jedna po redu. Adresa sa „www“ i bez njega su različite, pa upišite obe ako sajt radi na obe. Samo sajtovi sa https. Bez upisanog sajta chat radi samo na probnoj stranici.</p>
       </div>
       <div className={forms.field}>
         <label htmlFor="site-daily-limit" className={forms.label}>Dnevni limit poruka</label>
@@ -82,12 +82,14 @@ function SettingsForm({ settings, save }: { settings: SiteChatSettingsView | nul
  * chat on the firm's own websites, which owners and admins turn on and embed.
  * Conversations appear under Razgovori.
  */
-export default function ChannelsView({ canEdit, isEditor, assistantEnabled, appOrigin, settings, save }: {
+export default function ChannelsView({ canEdit, isEditor, assistantEnabled, appOrigin, previewHref, settings, save }: {
   /** Owner or admin, with MFA when required. */
   canEdit: boolean;
   isEditor: boolean;
   assistantEnabled: boolean;
   appOrigin: string;
+  /** The firm's preview page with the chat on an invented website. */
+  previewHref: string;
   settings: SiteChatSettingsView | null;
   save: (previous: SiteChatState, formData: FormData) => Promise<SiteChatState>;
 }) {
@@ -106,16 +108,23 @@ export default function ChannelsView({ canEdit, isEditor, assistantEnabled, appO
 
       <section className={team.panel} aria-labelledby="site-chat-title">
         <h2 id="site-chat-title"><Globe size={17} aria-hidden="true" />Chat na vašem sajtu</h2>
-        <p className={team.lead}>Na sajtu se pojavljuje dugme za chat. Asistent odgovara iz podešavanja i baze znanja vaše firme i jasno kaže da je AI. Chat radi samo na sajtovima koje ovde navedete.</p>
+        <p className={team.lead}>Na sajtu se pojavljuje dugme za chat. Asistent odgovara iz podešavanja i baze znanja vaše firme i jasno kaže da je AI. Chat radi samo na sajtovima koje ovde navedete i na vašoj probnoj stranici.</p>
         {canEdit
           ? <SettingsForm settings={settings} save={save} />
           : (
             <p className={team.note}>
-              {settings?.enabled ? `Uključeno na: ${settings.allowedOrigins.join(", ")}.` : "Chat na sajtu je isključen."}{" "}
+              {!settings?.enabled ? "Chat na sajtu je isključen." : settings.allowedOrigins.length ? `Uključeno na: ${settings.allowedOrigins.join(", ")}.` : "Uključeno, za sada samo na probnoj stranici."}{" "}
               {isEditor ? "Izmene su dostupne posle dvofaktorske potvrde prijave." : "Chat uključuju vlasnik i administratori firme."}
             </p>
           )}
         {settings && canEdit && <EmbedCode code={embedCode(appOrigin, settings.publicId)} />}
+        {settings && (
+          <div className={styles.preview}>
+            <p className={team.note}>Pogledajte i isprobajte chat na izmišljenoj stranici sa podacima vaše firme, pre nego što kod stavite na sajt. Poruke tamo su pravi razgovori: vide se u Razgovorima i troše dnevni limit.</p>
+            {/* A full page load, so the chat button never stays behind on workspace pages. */}
+            <a href={previewHref} className={forms.secondaryButton}><Eye size={15} aria-hidden="true" />Pogledaj na probnoj stranici</a>
+          </div>
+        )}
       </section>
 
       <section className={team.panel} aria-labelledby="site-chat-safety">

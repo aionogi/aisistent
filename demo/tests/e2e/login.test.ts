@@ -1154,6 +1154,37 @@ test("a firm turns on its website chat: only its websites may frame it, only the
   assert.match(await off.text(), /nije dostupan/);
 });
 
+test("a firm can turn the website chat on before listing a website and try it on its preview page", async () => {
+  const { browser, organizationId } = await assistantFirm("petar-proba@example.test", "Servis Petar");
+  const preview = `/org/${organizationId}/site-preview/`;
+  // Before the chat is set up, the preview says so and loads no chat.
+  const empty = await browser.get(preview);
+  assert.equal(empty.response.status, 200);
+  assert.match(empty.body, /Chat još nije podešen/);
+
+  const page = await browser.get(`/org/${organizationId}/channels/`);
+  const saved = await browser.post(`/org/${organizationId}/channels/`, nativeForm(page.body, "site-daily-limit", { enabled: "on", origins: "", dailyLimit: "50" }));
+  assert.equal(saved.response.status, 200);
+  const { rows } = await stack.db.admin.query("SELECT public_id, enabled, allowed_origins FROM app.site_chat_settings WHERE organization_id = $1", [organizationId]);
+  assert.deepEqual([rows[0].enabled, rows[0].allowed_origins], [true, []]);
+  const channels = await browser.get(`/org/${organizationId}/channels/`);
+  assert.ok(channels.body.includes(`href="${preview}"`), "Kanali links to the preview page");
+
+  const shown = await browser.get(preview);
+  assert.match(shown.body, /Probna stranica/);
+  assert.match(shown.body, /Servis Petar/);
+  assert.match(shown.body, /Šišanje/, "the firm's own services");
+  assert.doesNotMatch(shown.body, /Chat još nije podešen/);
+  // Only this site may frame a chat with no website listed; other sites may not.
+  const chatPage = await fetch(`${stack.appUrl}/chat/${rows[0].public_id}/`);
+  assert.match(chatPage.headers.get("content-security-policy") ?? "", /frame-ancestors 'self'(;|$)/);
+
+  // Another firm's member cannot open this firm's preview.
+  const outsider = new Browser();
+  await outsider.get("/auth/login?login_hint=tudji-proba@example.test");
+  assert.equal((await outsider.get(preview)).response.status, 404);
+});
+
 // Keep last: it also checks what every earlier test caused to be reported.
 test("failures reach error reporting without anything about the person or the request", async () => {
   const owner = new Browser();

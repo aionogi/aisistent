@@ -4,6 +4,13 @@ Updated: 2026-11-26.
 
 ## Current objective
 
+**Checkpoint — preview page for the website chat (2026-11-29):** at the user's request, "Kanali" links to "Pogledaj na probnoj stranici" (`/org/<id>/site-preview/`), because the user has no own domain yet.
+- The page is an invented website built from the firm's own name, description, address, services and working hours. Empty fields show neutral placeholders, never invented details. A dark bar on top says it is a preview, not public, and that its messages are real conversations.
+- The page loads the real `widget.js`; the chat is framed by this site itself.
+- Migration `0011_site_chat_preview.sql` lets the chat be on with no website listed; it then works only on the preview page. The frame policy of a known chat always includes `'self'`.
+- The preview removes the chat button when it closes (`data-aisistent-widget`), and links back with a full page load, so the button never stays on workspace pages.
+- **User's next step after the merge:** `npm run migrate:supabase` for 0011, then open the preview from "Kanali".
+
 **Live (2026-11-29):** PR [aionogi/aisistent#6](https://github.com/aionogi/aisistent/pull/6) is merged; its CI passed 282 unit/database, 33 HTTP and 11 recovery tests. The user applied migration 0010 with `npm run migrate:supabase` and confirmed `RATE_LIMIT_IP_HEADER` is set in Vercel. Not yet tried: the chat on a real test website. The user has no own domain yet.
 
 **Checkpoint — replies match the chosen tone (2026-11-27):** at the user's request the assistant no longer explains how it reached an answer, and it sounds like the tone the owner chose. "Profesionalan" means polite, formal (Vi), one or two sentences, about 30 words and no emoji. "Srdačan" is relaxed ("Hej!", "Super!", "Vidimo se!"), up to three sentences and about 45 words, with at most one fitting emoji and never with complaints, problems or refusals; it answers informally only when the customer writes informally. "Kratak i jasan" is one sentence, two with contact details, about 20 words and no emoji. Each tone has a sample line in the instructions, and a "never write" example shows the explained booking reply from the first real run (`lib/assistant/instructions.ts`, `TONE_STYLE`). The tone cards now say this plainly, and the "Srdačan" greeting suggestion starts with "Hej" (no emoji, because the greeting will also open calls). The evaluation runs 27 cases in all three tones. A new common check flags explained conclusions; tone checks cover length and emoji. Not yet run against the real model; the user runs it. The site chat changes (M4 step 2) and these went into one pull request on 2026-11-29, after six real evaluation runs (see the verification record).
@@ -325,6 +332,25 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Preview page for the website chat (2026-11-29)
+
+- **Unit:**
+  - `frame-ancestors` is `'none'` for every page but a known chat, which always allows `'self'` plus its valid origins;
+  - `widget.js` marks its root for removal.
+- **Database:** the chat turns on with no website, its frame list is empty, and it opens; the other origin and limit checks are unchanged.
+- **HTTP, new test:**
+  - the preview first says the chat is not set up;
+  - the native "Kanali" form turns the chat on with no website;
+  - Kanali links to the preview, which shows the firm's name and services;
+  - the chat page then allows only `'self'`;
+  - a member of another firm gets 404 on the preview.
+- **Browser** (`npm run dev:local-auth`, 1280 px and iPhone 13):
+  - the switch says "za sada samo na probnoj stranici";
+  - the preview shows placeholders for an empty firm, and its chat button opens and answers;
+  - after "Nazad na Kanali" no chat button remains;
+  - no horizontal overflow on the phone, no console errors.
+- **Validation:** `npm run typecheck`; `npm test` 282/282; `npm run test:e2e` 34/34; `npm run build`.
 
 ### Sixth real-model evaluation and pull request (2026-11-29)
 

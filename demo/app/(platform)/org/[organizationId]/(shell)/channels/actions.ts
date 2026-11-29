@@ -33,7 +33,6 @@ export async function saveSiteChatAction(organizationId: string, _previous: Site
   const enabled = formData.get("enabled") === "on";
   const parsed = parseOrigins(String(formData.get("origins") ?? "").slice(0, 2000));
   if ("error" in parsed) return failed(parsed.error);
-  if (enabled && parsed.origins.length === 0) return failed("Upišite bar jedan sajt na kom se chat prikazuje.");
   const limitText = String(formData.get("dailyLimit") ?? "").trim();
   const dailyMessageLimit = Number(limitText);
   if (!/^\d{1,5}$/.test(limitText) || dailyMessageLimit < MIN_DAILY_MESSAGE_LIMIT || dailyMessageLimit > MAX_DAILY_MESSAGE_LIMIT) {
