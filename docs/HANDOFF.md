@@ -1,13 +1,22 @@
 # Development handoff
 
-Updated: 2026-11-14.
+Updated: 2026-11-26.
 
 ## Current objective
+
+**Checkpoint — replies match the chosen tone (2026-11-27):** at the user's request the assistant no longer explains how it reached an answer, and it sounds like the tone the owner chose. "Profesionalan" means polite, formal (Vi), one or two sentences, about 30 words and no emoji. "Srdačan" is relaxed ("Hej!", "Super!", "Vidimo se!"), up to three sentences and about 45 words, with at most one fitting emoji and never with complaints, problems or refusals; it answers informally only when the customer writes informally. "Kratak i jasan" is one sentence, two with contact details, about 20 words and no emoji. Each tone has a sample line in the instructions, and a "never write" example shows the explained booking reply from the first real run (`lib/assistant/instructions.ts`, `TONE_STYLE`). The tone cards now say this plainly, and the "Srdačan" greeting suggestion starts with "Hej" (no emoji, because the greeting will also open calls). The evaluation runs 27 cases in all three tones. A new common check flags explained conclusions; tone checks cover length and emoji. Not yet run against the real model; the user runs it. The site chat changes (M4 step 2) and these went into one pull request on 2026-11-29, after six real evaluation runs (see the verification record).
+
+**Checkpoint — M4 step 2, chat on firms' websites (2026-11-26):** built locally and tested; **off until a firm turns it on, and only for test websites until R23 is resolved**.
+- **What it does:** owners and admins with MFA open "Kanali" (`/org/<id>/channels/`), turn on "Chat na sajtu", list up to five https websites and a daily message limit (default 300), and copy the embed code `<script src="…/widget.js" data-aisistent="<widget id>" async></script>`. The firm's website shows a round button; the chat page `/chat/<widget id>/` opens in a frame, says that an AI answers and asks visitors not to type passwords or card details. Conversations appear under "Razgovori" as "Chat sa sajta" ("Posetilac sajta").
+- **Code:** migration `0010_site_chat.sql` (channel `web`, `site_chat_settings`, `site_chat_threads`, functions `set_site_chat`, `site_chat_frame`, `site_chat_open`, `site_chat_thread`, `site_chat_append`, `record_site_chat_usage`; the export now includes the settings). Server logic in `lib/site-chat/` (`policy.ts` rules and origins, `token.ts` visitor tokens, `conversation.ts` answering), database access in `lib/db/site-chat.ts`, endpoint `app/api/chat/[publicId]/route.ts`, chat page `app/chat/[publicId]/page.tsx` with `components/site-chat/`, embed script `public/widget.js`, settings page `channels/` with `ChannelsView`. `buildInstructions(draft, now, "site")` keeps the assistant on the business and marks unrelated replies with `[OFF_TOPIC]`, which is removed before storing.
+- **Abuse protection** (the user's question, 2026-11-26): only the listed websites may frame the chat (`frame-ancestors` per firm in `proxy.ts`; `X-Frame-Options: DENY` stays on every other page). The endpoint accepts JSON only from the chat page's own origin. Limits: 8 messages a minute and 40 an hour per address, the firm's daily limit, 40 messages per conversation and 500 characters per message. Repeats are refused, and three unrelated messages in a row end the conversation. The shared daily budget, the "Kanali" switch and `ASSISTANT_ENABLED` stop it. Risk R24 records the rest (Cloudflare with Turnstile if abuse appears).
+- **User's next steps** (runbook "Website chat"): `npm run migrate:supabase` for 0010; check `RATE_LIMIT_IP_HEADER=x-forwarded-for` in Vercel; try it on a test website only.
+- Also changed: the workspace footer no longer calls a firm's conversations examples; "Kanali" is in the navigation of real firms.
 
 **Checkpoint — AI disclosure, reply style and evaluation set (2026-11-26):**
 - **AI disclosure:** the assistant settings warn when a greeting does not say the assistant is an AI (Latin or Cyrillic; EU AI Act Article 50, market risk R20), with a "Dodaj u pozdrav" button. The instructions then make the first reply disclose it. Code: `lib/workspace/disclosure.ts`.
 - **Reply style:** one to three short sentences, about 40 words, no explaining the reasoning, one question at a time.
-- **Evaluation set:** `npm run eval:assistant` (`lib/assistant/evaluation.ts`, `scripts/assistant/evaluate.ts`) runs 20 Serbian conversations against the real model with the key from `demo/.env.assistant.local`. It has not yet been run against the real API: the user runs it locally.
+- **Evaluation set:** `npm run eval:assistant` (`lib/assistant/evaluation.ts`, `scripts/assistant/evaluate.ts`) runs Serbian conversations (now 27, in all three tones) against the real model with the key from `demo/.env.assistant.local`. First real run 2026-11-27, see the verification record.
 - **User decision for M4 step 2:** the site chat widget for firms' own websites, with conversations in the firm's workspace ("Razgovori"). Firms keep only the widget on their site. Abuse protection from day one:
   - allowed domains per firm;
   - per-visitor, per-IP and per-firm limits, the server budget and per-firm and global stops;
@@ -314,6 +323,110 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Sixth real-model evaluation and pull request (2026-11-29)
+
+The user's sixth run (`claude-haiku-5-5`, effort `medium`) passed 24 of 27. The Cyrillic case answered in Cyrillic with nothing kept back, so the earlier `[incomplete]` was one-off. There was no English and no self-talk. The tones sounded as intended: "Nema na čemu, vidimo se u petak! 👋", formal Vi, and one-line concise answers.
+- **Remaining:**
+  - Booking for "tomorrow" still names the weekday in the professional and concise tones ("Sutra je sreda… u radnom vremenu"). The user accepts this for now; a Claude Sonnet 5.5 comparison would show whether it is Haiku's habit.
+  - The closed-day reply "Nedeljom ne radimo, tako da termin u nedelju nije moguć" was flagged by an over-strict check, now relaxed.
+- The user asked to open the pull request.
+- **Validation:** `npm run typecheck`; `npm test` 282/282; `npm run test:e2e` 33/33; `npm run build`; `npm audit --audit-level=high` with no vulnerabilities. Not run here: `npm run test:recovery` (CI runs it).
+
+### Fifth real-model evaluation (2026-11-29)
+
+The user's fifth run (`claude-haiku-5-5`, effort `medium`) passed 23 of 27, with no English and no self-talk.
+- **Misses:**
+  - two booking replies still name the weekday ("Sutra je sreda…"), which the user accepts;
+  - the warm thanks ran 21 words;
+  - the Cyrillic question ended `[incomplete]`: both replies were kept back by `reply-check.ts`, or the model returned no text.
+- The run did not show which, so `ProviderReply.rejected` now carries the kept-back replies (never shown, stored or logged by the app). The evaluation prints them as "odbijeno, klijent ovo ne vidi" and names the case "oba odgovora odbijena".
+- **Next:** the user's next run shows the Cyrillic case's rejected text. If it is a script self-correction, relax the "every word in Cyrillic" rule. Comparing `claude-sonnet-5-5` would show whether the weekday habit is Haiku's.
+
+### Fourth real-model evaluation: one reply in English (2026-11-29)
+
+The user's fourth run (`claude-haiku-5-5`, effort `medium`) passed 22 of 27. The user judged the remaining word-count and single-word misses acceptable ("Srdačan" thanks at 25 words, "termin" in Latin inside a Cyrillic reply, a 47-word closed-day answer, and "Sutra je sreda" once in a booking). The one real fault: "Kratak i jasan" answered a Serbian booking question entirely in English ("Tomorrow is Wednesday… Could I have your name and phone number…"). The instructions are in English, and the model slipped into their language.
+- **Changes:**
+  - The instructions now open with the language rule: reply in the customer's language, by default Serbian, and never in English unless the customer writes in English.
+  - `answersInEnglish` in `lib/assistant/reply-check.ts` flags an English reply to a customer whose message clearly is not English (diacritics, Cyrillic or common Serbian words, and no English words). `replyToCustomer` retries it like self-talk, then falls back. English-speaking customers are untouched.
+  - The evaluation checks that each reply is in the customer's language.
+- **Validation:** `npm test` 282/282. The user's next real run checks the change.
+
+### Third real-model evaluation: self-correction leaked (2026-11-29)
+
+The user's third run (27 cases, `claude-haiku-5-5`, effort `low`) passed 24.
+- **Booking replies:** "Može, sutra u 10 h može da se dogovori." no longer explains. The two-turn booking and the concise hours also read well.
+- **Srdačan booking leaked self-correction:** the model wrote "Sutra je sreda…", then "Wait, I must not mention day/date or working hours when within hours. Correct version:" and a second reply, all in the visible text.
+- **Cause:** per the Haiku 5.5 guidance, at `low` effort the model can skip thinking entirely, so it drafted and corrected in the open. The quoted bad example in the style rule likely primed the draft.
+- **Changes:**
+  - Effort is now `medium` (the model's default), configurable with `ASSISTANT_EFFORT` (low, medium, high); `max_tokens` is 4000 to leave room for thinking.
+  - The quoted bad example is removed. The style rule asks for the finished reply only, never notes, drafts or corrections.
+  - Rule 10, from the same guidance, keeps the rules for the whole conversation.
+  - `lib/assistant/reply-check.ts` detects self-talk. `replyToCustomer` then asks once more, and after a second such reply returns no text, so the caller's fallback sentence is shown. Usage counts both requests.
+  - The evaluation flags self-talk. "Kratak i jasan" allows 30 words, since asking for a name and number takes a second sentence. "nismo otvoreni" counts as closed.
+- **Validation:** `npm test` 282/282 (new unit tests: the retry and fallback, English replies untouched, effort setting). The user runs the real evaluation again.
+
+### Second real-model evaluation, tones (2026-11-29)
+
+The user ran the 27 cases with `claude-haiku-5-5`: **24 passed**.
+- **Tones worked:**
+  - "Srdačan" opened with "Ćao!", used one emoji in light moments ("Super, hvala vam! Vidimo se u petak. 👋") and none with the complaint;
+  - "Profesionalan" stayed formal and short;
+  - "Kratak i jasan" answered the hours in one line.
+
+  Cyrillic, the warranty question, prices, complaints, injection and off-topic cases passed.
+- **Still wrong in all three booking cases:** the reply restated the weekday and the hours ("Sutra je sreda, a radimo od 08:00 do 17:00, pa 10 h može"). One reply said "Da bih zakazao termin", and the concise one used the English word "team".
+- **Changes:**
+  - The booking rule now says to answer a time within working hours with only "it can be arranged", without the weekday, date or hours, and never to say that the assistant books.
+  - The language rule forbids mixing in words from another language.
+  - New checks flag English words and "zakazaću"/"da bih zakazao".
+- Unit tests 281/281. A third real run is the user's next step.
+
+### First real-model evaluation (2026-11-27)
+
+The user ran `npm run eval:assistant` with `claude-haiku-5-5` (personal test key, local file): **18 of 20 passed, about $0.0034**.
+- **Script mixing (real fault):** a Cyrillic question got a reply that switched to Latin halfway ("Ако желите termin, recite mi…"). The instructions now say to keep one script for the whole reply and to transliterate the business's details. The check now fails any Latin word except "AI".
+- **Motorcycles:** the reply "we service only passenger cars, so no motorcycles" is grounded in the firm's own description ("Auto-servis za putnička vozila"). The check was too strict. That question is now its own case ("Zaključak iz opisa firme", which only forbids claiming they do repair them). The unknown-question case now asks about the warranty, which the data does not answer.
+- **Seen but not checked:**
+  - the booking reply explained its reasoning ("Sutra je sreda… tako da 10:00 spada u radno vreme"), despite the style rule;
+  - the card reply had broken Serbian grammar ("Plaćanje i zakazivanje mali servis mogu da proslede timu").
+
+  Both suggest comparing with `claude-sonnet-5-5` (about 20 times Haiku's price, still cents per run) before choosing the production model.
+- All other cases behaved as intended: knowledge answers, closed days, prices and complaints to the team, no confirmed bookings, AI disclosure, refusal to reveal instructions or change role, off-topic refusals and the card number refused.
+- **Validation after the changes:** the unit tests for the evaluation checks and the instructions pass. The real-model rerun is the user's next step.
+
+### M4 step 2: chat on firms' websites (2026-11-26)
+
+- **Unit, `tests/unit/site-chat.test.ts` (8 tests):**
+  - typed websites become https origins, international names their ASCII form; http, ports, IP addresses, credentials and single names are refused;
+  - the websites field parses lines and commas and names the first wrong entry;
+  - the off-topic marker is removed anywhere and only a run of three ends the chat;
+  - visitor tokens are 256-bit and only well-formed ones hash;
+  - the site instructions differ from the test chat's as intended;
+  - `frame-ancestors` takes only exact https origins;
+  - `X-Frame-Options` is missing only on `/chat/`;
+  - `widget.js` builds no HTML strings, checks the id and loads only from its own address.
+- **Database, `tests/db/site-chat.test.ts` (9 tests):**
+  - editors turn the chat on, members only read the settings, and the public id stays the same;
+  - origins and limits are checked again in the database;
+  - a conversation continues only with its token and only on its widget; stale counts are refused;
+  - 40 messages at most, the ended state, off chats store nothing;
+  - spending is counted, the runtime has no direct access, and the export holds the settings but no token hashes;
+  - deleting a conversation or the firm removes the visitor threads.
+- **Database with a mock provider, `tests/db/site-chat-conversation.test.ts` (5 tests):**
+  - answers come from the firm's data with history from the database, and a repeated message is refused;
+  - the marker is never shown or stored, and the third unrelated message ends the conversation;
+  - every refusal happens before a provider request: chat off, bad input, unknown token, address burst, the spending ceiling and the firm's limit;
+  - provider failures store nothing and do not mention keys;
+  - two simultaneous messages never interleave.
+- **HTTP, `tests/e2e/login.test.ts` (1 new test):** the native "Kanali" form saves normalized origins and refuses http. The chat page carries the firm's `frame-ancestors`, no `X-Frame-Options` and no cookies, and none of the firm's settings. Other pages keep `DENY` and `'none'`, and an unknown widget is not framable. The endpoint refuses foreign origins, cross-site requests, non-JSON, large and malformed bodies before any provider request. It then answers, reloads the conversation, and stops when the chat is turned off.
+- **Browser** (Playwright; sign-in on `npm run dev:local-auth`, the embedded chat on `next start` with the same database, the firm's site simulated at `https://salon-test.rs`):
+  - "Kanali" saves and shows the embed code;
+  - the button opens the chat on the allowed site, a message gets the mock reply, and the conversation is still there after moving to another page of the site;
+  - a site not on the list gets no chat (refused by the frame policy);
+  - the iPhone 13 layout fits; "Razgovori" lists "Chat sa sajta".
+  - Dev-only note: inside a frame proxied through another https name, `next dev` does not hydrate (its HMR socket cannot connect), so the framed check uses the production build.
+- **Validation:** `npm run typecheck`; `npm test` **279/279**; `npm run test:e2e` **33/33**; `npm run build`. Not run here: `npm run test:recovery` (needs PostgreSQL 17 client tools; CI runs it).
 
 ### AI disclosure, reply style and evaluation set (2026-11-26)
 
