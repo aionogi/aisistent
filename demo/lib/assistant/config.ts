@@ -6,6 +6,10 @@
  */
 
 export const DEFAULT_ASSISTANT_MODEL = "claude-haiku-5-5";
+export type AssistantEffort = "low" | "medium" | "high";
+/** Medium is the model's own default. At low, Haiku 5.5 sometimes skipped thinking and corrected itself in the visible reply (evaluation, 2026-11-29). */
+export const DEFAULT_ASSISTANT_EFFORT: AssistantEffort = "medium";
+const EFFORTS: readonly string[] = ["low", "medium", "high"];
 const DEFAULT_DAILY_BUDGET_USD = 1;
 const DEFAULT_API_URL = "https://api.anthropic.com";
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -17,6 +21,8 @@ export type AssistantConfig = {
   dailyBudgetMicrodollars: number;
   /** Provider address: Anthropic's API, or a loopback test server. */
   baseURL: string;
+  /** How much the model thinks before it replies (`ASSISTANT_EFFORT`); DEFAULT_ASSISTANT_EFFORT when not set. */
+  effort?: AssistantEffort;
 };
 
 function providerUrl(value: string | undefined): string | null {
@@ -43,6 +49,8 @@ export function assistantConfig(env: Record<string, string | undefined> = proces
   const model = env.ASSISTANT_MODEL?.trim() || DEFAULT_ASSISTANT_MODEL;
   const budget = dailyBudget(env.ASSISTANT_DAILY_BUDGET_USD);
   const baseURL = providerUrl(env.ASSISTANT_API_URL);
+  const effort = env.ASSISTANT_EFFORT?.trim();
   if (!apiKey || /\s/.test(apiKey) || !/^claude-[a-z0-9.-]{1,60}$/.test(model) || budget === null || !baseURL) return null;
-  return { apiKey, model, dailyBudgetMicrodollars: budget, baseURL };
+  if (effort && !EFFORTS.includes(effort)) return null;
+  return { apiKey, model, dailyBudgetMicrodollars: budget, baseURL, ...(effort ? { effort: effort as AssistantEffort } : {}) };
 }

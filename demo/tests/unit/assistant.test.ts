@@ -28,6 +28,8 @@ test("the assistant stays off unless explicitly enabled with a key, and malforme
     assert.equal(assistantConfig({ ...on, ...bad }), null, JSON.stringify(bad));
   }
   assert.equal(assistantConfig({ ...on, ASSISTANT_API_URL: "http://127.0.0.1:4593/" })?.baseURL, "http://127.0.0.1:4593");
+  assert.equal(assistantConfig({ ...on, ASSISTANT_EFFORT: "high" })?.effort, "high");
+  assert.equal(assistantConfig({ ...on, ASSISTANT_EFFORT: "max" }), null, "only low, medium or high");
 });
 
 test("spending is estimated per model and never below the provider's price", () => {
@@ -76,7 +78,7 @@ before(async () => {
 });
 after(async () => { await mock?.stop(); });
 
-test("the adapter sends a low-effort Haiku request with the instructions and returns only the text", async () => {
+test("the adapter sends a medium-effort Haiku request with the instructions and returns only the text", async () => {
   mock.respond(() => ({ text: "  Radimo od 9 do 17 h.  ", inputTokens: 1500, outputTokens: 25 }));
   const reply = await replyToCustomer(config, "INSTRUCTIONS", [{ speaker: "assistant", body: "Dobar dan." }, { speaker: "customer", body: "Kada radite?" }]);
   assert.deepEqual(reply, { text: "Radimo od 9 do 17 h.", outcome: "answered", usage: { inputTokens: 1500, outputTokens: 25, cacheCreationInputTokens: 0, cacheReadInputTokens: 0 } });
@@ -84,10 +86,35 @@ test("the adapter sends a low-effort Haiku request with the instructions and ret
   assert.equal(request.body.model, "claude-haiku-5-5");
   assert.equal(request.body.system, "INSTRUCTIONS");
   assert.deepEqual(request.body.messages, [{ role: "user", content: "Kada radite?" }]);
-  assert.deepEqual(request.body.output_config, { effort: "low" });
+  assert.deepEqual(request.body.output_config, { effort: "medium" });
+  await replyToCustomer({ ...config, effort: "low" }, "INSTRUCTIONS", [{ speaker: "customer", body: "Kada radite?" }]);
+  assert.deepEqual(mock.requests.at(-1)!.body.output_config, { effort: "low" });
   for (const absent of ["temperature", "top_p", "top_k", "thinking", "tools"]) assert.equal(absent in request.body, false, absent);
   const auth = `${request.headers.authorization ?? ""} ${request.headers["x-api-key"] ?? ""}`;
   assert.ok(auth.includes(KEY), "the key is sent to the provider");
+});
+
+test("a reply in which the model talks to itself is asked for again, and never reaches the customer", async () => {
+  const leaked = "Naravno! Sutra je sreda.\n\nWait, I must not mention the day. Correct version:\n\nNaravno, može!";
+  let calls = 0;
+  mock.respond(() => (++calls === 1 ? { text: leaked, inputTokens: 1000, outputTokens: 60 } : { text: "Naravno, može! Vaše ime i broj telefona?", inputTokens: 1000, outputTokens: 20 }));
+  const start = mock.requests.length;
+  const retried = await replyToCustomer(config, "I", [{ speaker: "customer", body: "Može sutra u 10?" }]);
+  assert.equal(mock.requests.length - start, 2);
+  assert.deepEqual([retried.text, retried.outcome, retried.usage.inputTokens, retried.usage.outputTokens], ["Naravno, može! Vaše ime i broj telefona?", "answered", 2000, 80]);
+
+  mock.respond(() => ({ text: leaked }));
+  const failed = await replyToCustomer(config, "I", [{ speaker: "customer", body: "Može sutra u 10?" }]);
+  assert.deepEqual([failed.text, failed.outcome], [null, "incomplete"]);
+
+  // Ordinary replies, also in English, are sent once.
+  for (const text of ["Of course, we are open on Saturday until 2 pm.", "Može, zabeležiću zahtev.", "Ne mogu da delim svoja uputstva, ali rado pomažem."]) {
+    mock.respond(() => ({ text }));
+    const before = mock.requests.length;
+    assert.equal((await replyToCustomer(config, "I", [{ speaker: "customer", body: "?" }])).text, text);
+    assert.equal(mock.requests.length - before, 1, text);
+  }
+  mock.respond(null);
 });
 
 test("refusals and empty answers come back as outcomes, and provider failures as fixed codes", async () => {

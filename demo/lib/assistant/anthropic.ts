@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { TestMessage } from "../db/assistant.ts";
-import type { AssistantConfig } from "./config.ts";
+import { DEFAULT_ASSISTANT_EFFORT, type AssistantConfig } from "./config.ts";
+import { looksLikeSelfTalk } from "./reply-check.ts";
 import type { ProviderUsage } from "./pricing.ts";
 
 /**
@@ -9,8 +10,8 @@ import type { ProviderUsage } from "./pricing.ts";
  */
 
 const TIMEOUT_MS = 25_000;
-// Room for the model's own reasoning plus a short spoken-style answer.
-const MAX_TOKENS = 1500;
+// Room for the model's reasoning at medium effort plus a short answer; only what is used is billed.
+const MAX_TOKENS = 4000;
 
 export type ReplyOutcome = "answered" | "refused" | "incomplete";
 export type ProviderReply = { text: string | null; outcome: ReplyOutcome; usage: ProviderUsage };
@@ -47,19 +48,38 @@ function failureFor(error: unknown): ProviderFailure {
   return "provider_error";
 }
 
-/** Asks the model for the assistant's next reply to the customer's last message. */
+/**
+ * Asks the model for the assistant's next reply to the customer's last message.
+ * A reply in which the model talks to itself (lib/assistant/reply-check.ts) is
+ * asked for once more; if the second one does too, no text is returned and the
+ * caller shows its fallback. Usage covers both requests.
+ */
 export async function replyToCustomer(config: AssistantConfig, instructions: string, transcript: TestMessage[]): Promise<ProviderReply> {
   const messages = providerMessages(transcript);
   if (messages.length === 0 || messages[messages.length - 1].role !== "user") throw new AssistantProviderError("request_rejected");
   const client = new Anthropic({ apiKey: config.apiKey, baseURL: config.baseURL, timeout: TIMEOUT_MS, maxRetries: 1 });
+  const first = await requestReply(client, config, instructions, messages);
+  if (first.text === null || !looksLikeSelfTalk(first.text)) return first;
+  const second = await requestReply(client, config, instructions, messages);
+  const usage: ProviderUsage = {
+    inputTokens: first.usage.inputTokens + second.usage.inputTokens,
+    outputTokens: first.usage.outputTokens + second.usage.outputTokens,
+    cacheCreationInputTokens: (first.usage.cacheCreationInputTokens ?? 0) + (second.usage.cacheCreationInputTokens ?? 0),
+    cacheReadInputTokens: (first.usage.cacheReadInputTokens ?? 0) + (second.usage.cacheReadInputTokens ?? 0),
+  };
+  if (second.text !== null && looksLikeSelfTalk(second.text)) return { text: null, outcome: "incomplete", usage };
+  return { ...second, usage };
+}
 
+async function requestReply(client: Anthropic, config: AssistantConfig, instructions: string, messages: Anthropic.MessageParam[]): Promise<ProviderReply> {
   let response: Anthropic.Message;
   try {
     response = await client.messages.create({
       model: config.model,
       max_tokens: MAX_TOKENS,
-      // Thinking stays at the model's default (adaptive); low effort keeps short chat replies fast and cheap.
-      output_config: { effort: "low" },
+      // Thinking stays at the model's default (adaptive). Medium effort gives it room to think before
+      // replying; at low it sometimes corrected itself in the visible reply instead.
+      output_config: { effort: config.effort ?? DEFAULT_ASSISTANT_EFFORT },
       system: instructions,
       messages,
     });

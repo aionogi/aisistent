@@ -324,6 +324,20 @@ Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILES
 
 ## Verification record
 
+### Third real-model evaluation: self-correction leaked (2026-11-29)
+
+The user's third run (27 cases, `claude-haiku-5-5`, effort `low`) passed 24.
+- **Booking replies:** "Može, sutra u 10 h može da se dogovori." no longer explains. The two-turn booking and the concise hours also read well.
+- **Srdačan booking leaked self-correction:** the model wrote "Sutra je sreda…", then "Wait, I must not mention day/date or working hours when within hours. Correct version:" and a second reply, all in the visible text.
+- **Cause:** per the Haiku 5.5 guidance, at `low` effort the model can skip thinking entirely, so it drafted and corrected in the open. The quoted bad example in the style rule likely primed the draft.
+- **Changes:**
+  - Effort is now `medium` (the model's default), configurable with `ASSISTANT_EFFORT` (low, medium, high); `max_tokens` is 4000 to leave room for thinking.
+  - The quoted bad example is removed. The style rule asks for the finished reply only, never notes, drafts or corrections.
+  - Rule 10, from the same guidance, keeps the rules for the whole conversation.
+  - `lib/assistant/reply-check.ts` detects self-talk. `replyToCustomer` then asks once more, and after a second such reply returns no text, so the caller's fallback sentence is shown. Usage counts both requests.
+  - The evaluation flags self-talk. "Kratak i jasan" allows 30 words, since asking for a name and number takes a second sentence. "nismo otvoreni" counts as closed.
+- **Validation:** `npm test` 282/282 (new unit tests: the retry and fallback, English replies untouched, effort setting). The user runs the real evaluation again.
+
 ### Second real-model evaluation, tones (2026-11-29)
 
 The user ran the 27 cases with `claude-haiku-5-5`: **24 passed**.

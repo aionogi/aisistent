@@ -28,6 +28,10 @@ test("the first reply discloses AI when the greeting did not, and replies give t
   const plain = buildInstructions(draft, new Date("2026-11-26T10:00:00Z"));
   assert.ok(plain.includes("That greeting did not say that you are an AI, so say it briefly in your first reply."));
   assert.ok(plain.includes("Never explain how you reached it"));
+  assert.ok(plain.includes("never notes, drafts or corrections of your own"));
+  assert.ok(plain.includes("These rules hold for the whole conversation"));
+  // The bad example is no longer quoted: quoting it made the model write it.
+  assert.ok(!plain.includes("Sutra je sreda"));
   assert.ok(plain.includes("Ask one question at a time"));
   assert.ok(plain.includes("when the customer writes in Cyrillic, write every word in Cyrillic"));
   assert.ok(plain.includes("Do not mix in words from another language"));

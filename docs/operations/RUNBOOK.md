@@ -66,6 +66,7 @@ Import the GitHub repository with **Root Directory `demo`** (Next.js preset, def
 | `LETTERMINT_API_TOKEN`, `EMAIL_FROM` | Optional: see "Invitation email (Lettermint)". The token is a secret; without both, invitations stay link-only |
 | `ASSISTANT_ENABLED`, `ANTHROPIC_API_KEY` | Optional: see "AI assistant (Anthropic)". The key is a secret; the assistant is off unless `ASSISTANT_ENABLED` is exactly `true` and a key is set |
 | `ASSISTANT_MODEL`, `ASSISTANT_DAILY_BUDGET_USD` | Optional: default `claude-haiku-5-5` and `1` (US dollars per UTC day, all firms together) |
+| `ASSISTANT_EFFORT` | Optional: `low`, `medium` (default) or `high`, how much the model thinks before each reply. At `low` Haiku sometimes corrected itself in the visible reply |
 
 Never set `DATABASE_ADMIN_URL` or `DATABASE_APP_PASSWORD` in Vercel. After saving the variables, **redeploy** (variables apply to new deployments only). In the Auth0 application add `https://<project>.vercel.app/auth/callback` (callback) and `https://<project>.vercel.app/` (logout).
 
@@ -240,7 +241,9 @@ Evaluation set: `npm run eval:assistant` from `demo/` on your own computer sends
 
 Every reply is also checked for explaining how it reached the answer ("Sutra je sreda… tako da…").
 
-Put the key in `demo/.env.assistant.local` as `ANTHROPIC_API_KEY='…'`; Git ignores the file and the key is never printed. With Claude Haiku a run costs about a cent. Run it after changing `lib/assistant/instructions.ts` or the model, and keep the output with the change. A failed check means "read that reply", not a verdict.
+Put the key in `demo/.env.assistant.local` as `ANTHROPIC_API_KEY='…'`; Git ignores the file and the key is never printed. Optional lines `ASSISTANT_MODEL='claude-sonnet-5-5'` and `ASSISTANT_EFFORT='low'` compare a model or effort level. With Claude Haiku a run costs about a cent. Run it after changing `lib/assistant/instructions.ts` or the model, and keep the output with the change. A failed check means "read that reply", not a verdict.
+
+A reply in which the model talks to itself ("Wait, I must not…", "Correct version:") is never shown: the app asks once more, and if that reply does the same, the customer gets the fallback sentence (`lib/assistant/reply-check.ts`). Both requests count toward the budget.
 
 Emergency stop: set `ASSISTANT_ENABLED` to `false` (or delete it) and redeploy; nothing calls the provider afterwards. To rotate the key, create a new one, update Vercel, redeploy, then delete the old key in the console. Moving to another model later is one variable, for example `ASSISTANT_MODEL=claude-opus-5-5`. Check the rates in `demo/lib/assistant/pricing.ts` against Anthropic's price list at that time.
 
