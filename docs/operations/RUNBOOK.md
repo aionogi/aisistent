@@ -259,17 +259,17 @@ M4's second step: a chat that firms put on their own websites. Owners and admins
 <script src="https://<this site>/widget.js" data-aisistent="<widget id>" async></script>
 ```
 
-`public/widget.js` adds a round button; the chat itself is the page `/chat/<widget id>/`, shown in a frame. Visitors' conversations appear under "Razgovori" as "Chat sa sajta" and follow the firm's retention, export and deletion. The widget id is public; each visitor conversation is reached only with a random token held by the visitor's browser (the database stores its hash). The chat answers through the same provider and daily budget as the test chat ("AI assistant (Anthropic)" above), so it needs `ASSISTANT_ENABLED=true` and the key; without them the chat says it is not available.
+`public/widget.js` adds a round button; the chat itself is the page `/chat/<widget id>/`, shown in a frame. "Pogledaj na probnoj stranici" (`/org/<id>/site-preview/`) shows the chat on an invented website built from the firm's own settings, so it can be tried before the code goes on a real site. The chat can be on before any website is listed (migration 0011); it then works only there. Visitors' conversations appear under "Razgovori" as "Chat sa sajta" and follow the firm's retention, export and deletion. The widget id is public; each visitor conversation is reached only with a random token held by the visitor's browser (the database stores its hash). The chat answers through the same provider and daily budget as the test chat ("AI assistant (Anthropic)" above), so it needs `ASSISTANT_ENABLED=true` and the key; without them the chat says it is not available.
 
 Turn it on:
 
-1. Apply migration `0010_site_chat.sql` with `npm run migrate:supabase` from the trusted computer (no password or secret changes).
+1. Apply migrations `0010_site_chat.sql` and `0011_site_chat_preview.sql` with `npm run migrate:supabase` from the trusted computer (no password or secret changes).
 2. Check that `RATE_LIMIT_IP_HEADER=x-forwarded-for` is set in Vercel. Without it every visitor of every firm shares one per-address budget of 8 messages a minute.
 3. Until risk R23 is resolved, turn the chat on only for a test website, never one with real customers (the Kanali page says so too).
 4. Put the embed code on the test website's pages. A site with its own Content-Security-Policy must allow this site's address in `script-src` and `frame-src`. Ask a question, then check the conversation under "Razgovori".
 
 Protection against abuse, cheapest first (`lib/site-chat/conversation.ts`):
-- Only the firm's listed websites may frame the chat: `frame-ancestors` is set per firm in `proxy.ts`, and the chat page is the only page without `X-Frame-Options: DENY` (`next.config.ts`).
+- Only this site (the firm's preview page) and the firm's listed websites may frame the chat: `frame-ancestors` is set per firm in `proxy.ts`, and the chat page is the only page without `X-Frame-Options: DENY` (`next.config.ts`).
 - The message endpoint `POST /api/chat/<widget id>/` accepts JSON only from the chat page on this site (`Origin`, `Sec-Fetch-Site`), at most 4 KB. Other websites cannot make their visitors' browsers send messages. Scripts outside a browser meet the limits below.
 - Limits per client address, as in the table above; at most 500 characters per message. The same message twice in a row is refused.
 - The firm's daily limit counts only messages that reach its assistant. A conversation holds at most 40 messages.

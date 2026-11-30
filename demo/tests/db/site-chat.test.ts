@@ -46,13 +46,18 @@ test("owners and admins turn the chat on for chosen websites; members only read 
   assert.deepEqual(rows.map((row) => row.target), ["on", "on"]);
 });
 
-test("only https website origins are accepted, at most five, and turning on needs at least one", async () => {
-  for (const origins of [[], ["http://salon.rs"], ["https://salon.rs/"], ["https://salon.rs:8443"], ["https://127.0.0.1"], ["https://localhost"], ["https://Salon.rs"], ["javascript:alert(1)"], Array(6).fill("https://salon.rs")]) {
+test("only https website origins are accepted, at most five, and the chat can be on before any is listed", async () => {
+  for (const origins of [["http://salon.rs"], ["https://salon.rs/"], ["https://salon.rs:8443"], ["https://127.0.0.1"], ["https://localhost"], ["https://Salon.rs"], ["javascript:alert(1)"], Array(6).fill("https://salon.rs")]) {
     await assert.rejects(as(ana, (client) => setSiteChat(client, { enabled: true, allowedOrigins: origins, dailyMessageLimit: 300 })), fails("invalid"), JSON.stringify(origins));
   }
   for (const limit of [9, 5001]) {
     await assert.rejects(as(ana, (client) => setSiteChat(client, { enabled: true, allowedOrigins: ["https://salon-ana.rs"], dailyMessageLimit: limit })), fails("invalid"));
   }
+  // On with no website: only the preview page (this site) may frame it (migration 0011).
+  const id = await as(ana, (client) => setSiteChat(client, { enabled: true, allowedOrigins: [], dailyMessageLimit: 300 }));
+  assert.deepEqual(await siteChatFrameOrigins(db.appPool, id), []);
+  assert.equal((await openSiteChat(db.appPool, id))?.organizationId, org);
+  await as(ana, (client) => setSiteChat(client, { enabled: true, allowedOrigins: ["https://salon-ana.rs", "https://www.salon-ana.rs"], dailyMessageLimit: 120 }));
 });
 
 test("a visitor's conversation is created on the first message and continues only with its token", async () => {

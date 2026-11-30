@@ -52,6 +52,8 @@
   var closeIcon = icon(["M18 6 6 18", "m6 6 12 12"]);
 
   var root = document.createElement("div");
+  // Lets the workspace's preview page remove the widget when it closes.
+  root.setAttribute("data-aisistent-widget", "");
   css(root, { position: "fixed", right: "20px", bottom: "20px", "z-index": "2147483000", margin: "0", padding: "0" });
 
   var button = document.createElement("button");

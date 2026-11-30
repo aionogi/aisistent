@@ -7,3 +7,4 @@
 .code:focus-visible { outline: 3px solid #93b5ff; outline-offset: 1px; border-color: var(--blue); }
 .list { display: grid; gap: 8px; margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .submit { justify-self: start; }
+.preview { display: grid; gap: 10px; max-width: 640px; padding-top: 16px; border-top: 1px solid var(--line); }

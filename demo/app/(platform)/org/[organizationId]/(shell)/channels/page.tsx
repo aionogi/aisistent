@@ -45,6 +45,7 @@ export default async function ChannelsPage({ params }: PageProps<"/org/[organiza
       isEditor={canManage(data.role)}
       assistantEnabled={assistantConfig() !== null}
       appOrigin={await appOrigin()}
+      previewHref={`/org/${organizationId}/site-preview/`}
       settings={settings ? { publicId: settings.publicId, enabled: settings.enabled, allowedOrigins: settings.allowedOrigins, dailyMessageLimit: settings.dailyMessageLimit } : null}
       save={saveSiteChatAction.bind(null, organizationId)}
     />
