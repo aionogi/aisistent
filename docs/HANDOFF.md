@@ -4,6 +4,8 @@ Updated: 2026-11-26.
 
 ## Current objective
 
+**Live (2026-11-30):** PR [aionogi/aisistent#7](https://github.com/aionogi/aisistent/pull/7) with the preview page is merged; the user reports that everything works on the live site. The user's older computer (`C:\Users\Djordje\Desktop\aisistent\aisistent`) needed `npm.cmd` or `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, because PowerShell blocked `npm.ps1`.
+
 **Checkpoint — preview page for the website chat (2026-11-29):** at the user's request, "Kanali" links to "Pogledaj na probnoj stranici" (`/org/<id>/site-preview/`), because the user has no own domain yet.
 - The page is an invented website built from the firm's own name, description, address, services and working hours. Empty fields show neutral placeholders, never invented details. A dark bar on top says it is a preview, not public, and that its messages are real conversations.
 - The page loads the real `widget.js`; the chat is framed by this site itself.
