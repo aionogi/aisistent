@@ -1,23 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, Bot, CalendarClock, Check, ChevronRight, Circle, Clock, MessageSquare, Phone, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, CalendarClock, Check, ChevronRight, Circle, ClipboardList, Clock, MessageSquare, Phone, Users } from "lucide-react";
 import { hoursForDay } from "../../../lib/workspace/format";
-import { conversationsLabel, membersLabel, nextSteps } from "../../../lib/workspace/organization-overview";
+import { conversationsLabel, membersLabel, nextSteps, openRequestsLabel } from "../../../lib/workspace/organization-overview";
 import type { DayId } from "../../../lib/workspace/types";
 import { useDraft } from "../DraftProvider";
 import { PageHeader } from "../PageParts";
 import { useWorkspaceEnvironment, workspacePath } from "../WorkspaceEnvironment";
 import styles from "../pages.module.css";
 import { SetupChecklist } from "./OverviewView";
-import { CHANNELS, displayName, initials, OUTCOMES, timeFormat, type ConversationRow } from "./StoredConversationsView";
+import { CHANNELS, displayName, initials, rowStatus, timeFormat, type ConversationRow } from "./StoredConversationsView";
 
 /** A real organization's overview. Everything shown comes from its own data; the examples stay in the demo. */
-export default function OrganizationOverviewView({ today, members, pendingInvitations, conversationCount, recent }: {
+export default function OrganizationOverviewView({ today, members, pendingInvitations, conversationCount, openRequests = 0, recent }: {
   today: DayId;
   members: number;
   pendingInvitations: number;
   conversationCount: number;
+  /** Requests for the team that nobody has marked done yet. */
+  openRequests?: number;
   recent: ConversationRow[];
 }) {
   const { draft, readOnly } = useDraft();
@@ -53,12 +55,21 @@ export default function OrganizationOverviewView({ today, members, pendingInvita
           <strong>{membersLabel(members)}</strong>
           <Link href={workspacePath(environment, "team")} className={styles.statusLink}>{canInvite ? "Pozovite člana" : "Pogledaj tim"}</Link>
         </div>
-        <div className={`${styles.statusCard} ${conversationCount === 0 ? styles.statusMuted : ""}`}>
-          <span className={styles.statusIcon}><MessageSquare size={18} aria-hidden="true" /></span>
-          <span className={styles.statusLabel}>Razgovori</span>
-          <strong>{conversationCount === 0 ? "Još nema" : conversationsLabel(conversationCount)}</strong>
-          <span className={styles.statusMeta}>{conversationCount === 0 ? "Telefon još nije povezan." : "Sačuvani razgovori vaše firme."}</span>
-        </div>
+        {openRequests > 0 ? (
+          <div className={`${styles.statusCard} ${styles.statusAttention}`}>
+            <span className={styles.statusIcon}><ClipboardList size={18} aria-hidden="true" /></span>
+            <span className={styles.statusLabel}>Zahtevi za tim</span>
+            <strong>{openRequestsLabel(openRequests)}</strong>
+            <Link href={`${workspacePath(environment, "conversations")}?filter=open`} className={styles.statusLink}>Pogledaj zahteve</Link>
+          </div>
+        ) : (
+          <div className={`${styles.statusCard} ${conversationCount === 0 ? styles.statusMuted : ""}`}>
+            <span className={styles.statusIcon}><MessageSquare size={18} aria-hidden="true" /></span>
+            <span className={styles.statusLabel}>Razgovori</span>
+            <strong>{conversationCount === 0 ? "Još nema" : conversationsLabel(conversationCount)}</strong>
+            <span className={styles.statusMeta}>{conversationCount === 0 ? "Telefon još nije povezan." : "Nema otvorenih zahteva za tim."}</span>
+          </div>
+        )}
       </div>
 
       <div className={styles.overviewColumns}>
@@ -111,7 +122,7 @@ export default function OrganizationOverviewView({ today, members, pendingInvita
         ) : (
           <ul className={styles.compactList}>
             {recent.map((row) => {
-              const outcome = OUTCOMES[row.outcome];
+              const outcome = rowStatus(row);
               return (
                 <li key={row.id}>
                   <span className={styles.initials} aria-hidden="true">{initials(displayName(row))}</span>

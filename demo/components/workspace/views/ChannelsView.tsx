@@ -98,7 +98,7 @@ export default function ChannelsView({ canEdit, isEditor, assistantEnabled, appO
       <PageHeader title="Kanali" badge="Chat na sajtu" description="Gde vaš asistent odgovara klijentima. Za sada je to chat na vašem sajtu; razgovori se pojavljuju pod „Razgovori“." />
 
       <Notice tone="warning" title="Probna faza">
-        Poruke posetilaca za sada obrađuje AI servis van Evropske unije. Dok to ne promenimo, chat uključite samo na probnom sajtu, a ne na sajtu sa pravim klijentima.
+        Poruke posetilaca za sada obrađuje AI servis u SAD. Dok pravnik ne potvrdi da je to u skladu sa zakonom o zaštiti podataka o ličnosti, chat uključite samo na probnom sajtu, a ne na sajtu sa pravim klijentima.
       </Notice>
       {!assistantEnabled && (
         <Notice tone="info" title="AI servis nije povezan">

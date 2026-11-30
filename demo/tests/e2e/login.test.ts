@@ -1185,6 +1185,54 @@ test("a firm can turn the website chat on before listing a website and try it on
   assert.equal((await outsider.get(preview)).response.status, 404);
 });
 
+test("a visitor who leaves a name and phone becomes an open request that any member marks done", async () => {
+  const { browser, organizationId } = await assistantFirm("vlada-zahtev@example.test", "Servis Vlada");
+  const page = await browser.get(`/org/${organizationId}/channels/`);
+  await browser.post(`/org/${organizationId}/channels/`, nativeForm(page.body, "site-daily-limit", { enabled: "on", origins: "", dailyLimit: "50" }));
+  const { rows } = await stack.db.admin.query("SELECT public_id FROM app.site_chat_settings WHERE organization_id = $1", [organizationId]);
+  const api = (body: unknown) => fetch(`${stack.appUrl}/api/chat/${rows[0].public_id}/`, { method: "POST", headers: { "content-type": "application/json", origin: stack.appUrl }, body: JSON.stringify(body) });
+
+  // Replies stay plain text; only the request extraction asks for JSON.
+  assistantMock.respond((incoming) => (incoming.body.output_config as { format?: unknown } | undefined)?.format
+    ? { text: JSON.stringify({ request: { kind: "appointment", name: "Dragan", phone: "064 555 6666", details: "Mali servis.", preferred_time: "petak posle podne" } }) }
+    : { text: "Može, tim će vam potvrditi termin." });
+  const answered = await api({ type: "message", token: null, message: "Može mali servis u petak posle podne? Dragan, 064 555 6666" });
+  assert.equal(answered.status, 200);
+  // The request is recorded after the reply was sent.
+  let stored: { id: string; status: string } | undefined;
+  for (let attempt = 0; attempt < 50 && !stored; attempt++) {
+    stored = (await stack.db.admin.query("SELECT id, status FROM app.customer_requests WHERE organization_id = $1", [organizationId])).rows[0];
+    if (!stored) await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  assistantMock.respond(null);
+  assert.equal(stored?.status, "open");
+
+  const overview = await browser.get(`/org/${organizationId}/`);
+  assert.match(overview.body, /1 otvoren zahtev/);
+  const conversations = await browser.get(`/org/${organizationId}/conversations/?filter=open`);
+  assert.match(conversations.body, /Otvoren zahtev/);
+  assert.match(conversations.body, /Dragan/);
+  assert.match(conversations.body, /href="tel:0645556666"/);
+  assert.match(conversations.body, /petak posle podne/);
+
+  // A member of the team, not only the owner, marks it done.
+  const member = new Browser();
+  await member.get("/auth/login?login_hint=radnik-zahtev@example.test");
+  await stack.db.admin.query("INSERT INTO app.memberships (organization_id, user_id, role) VALUES ($1, $2, 'member')", [organizationId, await userIdFor("mock|radnik-zahtev")]);
+  await member.get(`/org/${organizationId}/conversations/`);
+  const actionId = await compiledActionId("setRequestStatusAction");
+  const done = await fetch(`${stack.appUrl}/org/${organizationId}/conversations/`, {
+    method: "POST", redirect: "manual",
+    headers: { origin: stack.appUrl, "next-action": actionId, "content-type": "text/plain;charset=UTF-8", accept: "text/x-component", cookie: [...member.cookies].map(([name, value]) => `${name}=${value}`).join("; ") },
+    body: JSON.stringify([organizationId, stored!.id, "done"]),
+  });
+  assert.equal(done.status, 200);
+  assert.match(await done.text(), /"error":null/);
+  const after = await stack.db.admin.query("SELECT status, handled_by FROM app.customer_requests WHERE id = $1", [stored!.id]);
+  assert.deepEqual([after.rows[0].status, after.rows[0].handled_by], ["done", await userIdFor("mock|radnik-zahtev")]);
+  assert.match((await browser.get(`/org/${organizationId}/conversations/`)).body, /Zahtev rešen/);
+});
+
 // Keep last: it also checks what every earlier test caused to be reported.
 test("failures reach error reporting without anything about the person or the request", async () => {
   const owner = new Browser();

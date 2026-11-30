@@ -106,3 +106,40 @@ async function requestReply(client: Anthropic, config: AssistantConfig, instruct
   if (!text) return { text: null, outcome: "incomplete", usage };
   return { text: text.slice(0, 2000), outcome: "answered", usage };
 }
+
+export type JsonReply = { value: unknown; usage: ProviderUsage };
+
+/**
+ * One request whose answer must follow a JSON schema (structured output), for
+ * reading a conversation rather than replying to it. Low effort: the task is
+ * extraction. Returns null as the value when the model refused or the answer
+ * was not JSON.
+ */
+export async function askForJson(config: AssistantConfig, instructions: string, input: string, schema: Record<string, unknown>): Promise<JsonReply> {
+  const client = new Anthropic({ apiKey: config.apiKey, baseURL: config.baseURL, timeout: TIMEOUT_MS, maxRetries: 1 });
+  let response: Anthropic.Message;
+  try {
+    response = await client.messages.create({
+      model: config.model,
+      max_tokens: MAX_TOKENS,
+      output_config: { effort: "low", format: { type: "json_schema", schema } },
+      system: instructions,
+      messages: [{ role: "user", content: input }],
+    });
+  } catch (error) {
+    throw new AssistantProviderError(failureFor(error));
+  }
+  const usage: ProviderUsage = {
+    inputTokens: response.usage.input_tokens,
+    outputTokens: response.usage.output_tokens,
+    cacheCreationInputTokens: response.usage.cache_creation_input_tokens ?? 0,
+    cacheReadInputTokens: response.usage.cache_read_input_tokens ?? 0,
+  };
+  if (response.stop_reason !== "end_turn") return { value: null, usage };
+  const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+  try {
+    return { value: JSON.parse(text), usage };
+  } catch {
+    return { value: null, usage };
+  }
+}

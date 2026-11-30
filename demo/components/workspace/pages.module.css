@@ -74,6 +74,8 @@
 .statusLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 .statusMuted { background: #fafbfd; }
 .statusMuted .statusIcon { background: #eef1f6; color: var(--muted); }
+.statusAttention { border-color: #f1dcbd; background: #fffaf3; }
+.statusAttention .statusIcon { background: var(--pending-surface); color: var(--pending); }
 
 .overviewColumns { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .panel { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: #fff; min-width: 0; }
@@ -127,6 +129,18 @@
 .detailHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .detailHeader h2 { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -.02em; }
 .detailHeader span:not(.chip) { font-size: 12px; color: var(--secondary-text); }
+/* A request for the team in a conversation's detail */
+.requestCard { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.requestOpen { border-color: #f1dcbd; background: #fffaf3; }
+.requestHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.requestHeader h3 { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 1.4; font-weight: 700; }
+.requestFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
+.requestFields dt { font-size: 11px; font-weight: 700; color: var(--secondary-text); }
+.requestFields dd { margin: 2px 0 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.requestFields a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.requestWide { grid-column: 1 / -1; }
+.requestCard > button { justify-self: start; }
+.filterActive { background: var(--selected); border-color: #b8cbf5; color: var(--blue-dark); }
 .summaryBox { display: grid; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--surface); }
 .summaryBox strong { font-size: 12px; }
 .summaryBox p { font-size: 13px; line-height: 1.65; color: var(--muted); }
@@ -268,4 +282,8 @@
 @media (prefers-reduced-motion: reduce) {
   .spinner, .skeleton i { animation: none; }
   .conversationRow, .primaryLink, .primaryAction, .secondaryAction { transition: none; }
+}
+
+@media (max-width: 520px) {
+  .requestFields { grid-template-columns: minmax(0, 1fr); }
 }

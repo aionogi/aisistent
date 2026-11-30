@@ -33,6 +33,8 @@ export const RATE_POLICIES = {
   "site.read": { limit: 30, seconds: 60 },
   // Per firm and day; the firm's own limit (Kanali page) replaces this default.
   "site.daily": { limit: 300, seconds: 86400 },
+  // Any member marks requests for the team done or open again.
+  "request.status": { limit: 60, seconds: 60 },
 } as const satisfies Record<Operation, { limit: number; seconds: number }>;
 
 /** Select budgets using a fixed route class, never attacker-controlled paths or query strings. */

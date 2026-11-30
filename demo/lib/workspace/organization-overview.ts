@@ -19,6 +19,15 @@ export function conversationsLabel(count: number): string {
   return `${count} ${count % 10 === 1 && count % 100 !== 11 ? "razgovor" : "razgovora"}`;
 }
 
+/** "1 otvoren zahtev", "2 otvorena zahteva", "5 otvorenih zahteva", "21 otvoren zahtev". */
+export function openRequestsLabel(count: number): string {
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (last === 1 && lastTwo !== 11) return `${count} otvoren zahtev`;
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${count} otvorena zahteva`;
+  return `${count} otvorenih zahteva`;
+}
+
 function answersLabel(count: number): string {
   return `${count} ${count % 10 === 1 && count % 100 !== 11 ? "odgovor" : "odgovora"}`;
 }

@@ -1,6 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { captureTestRequest } from "../../../../../../../lib/assistant/capture.ts";
 import { replyToCustomer, AssistantProviderError, type ProviderFailure, type ReplyOutcome } from "../../../../../../../lib/assistant/anthropic.ts";
 import { assistantConfig } from "../../../../../../../lib/assistant/config.ts";
 import { buildInstructions } from "../../../../../../../lib/assistant/instructions.ts";
@@ -130,6 +132,8 @@ export async function sendTestMessageAction(organizationId: string, conversation
     }));
     const id = await withOrganization(pool, context, (client) => appendTestMessages(client, conversationId, exchange));
     await actionLog("assistant.message", "success");
+    // A request for the team is recorded after the reply, as in the website chat.
+    after(() => captureTestRequest({ pool, config, ...context, requestId }, id));
     return { status: "ok", conversationId: id, reply: replyText, outcome: reply.outcome };
   } catch (cause) {
     if (cause instanceof TestConversationError) return error(cause.code === "full" ? "Razgovor je dostigao najveću dužinu. Započnite novi." : "Ovaj razgovor više ne postoji. Započnite novi.", true);

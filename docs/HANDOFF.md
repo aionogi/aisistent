@@ -4,6 +4,20 @@ Updated: 2026-11-26.
 
 ## Current objective
 
+**Decision (2026-11-30):** for now the product serves Serbia only; EU data processing is not pursued. R23 is now framed under Serbia's Law on Personal Data Protection: the transfer to Anthropic's API in the US needs a lawyer's confirmation before real customers. The Kanali notice now says that messages are processed by an AI service in the US.
+
+**Checkpoint — requests for the team (2026-11-30):** at the user's choice of next M4 step. Built locally and tested; **needs migration 0012 after the merge**.
+- **What it does:** a customer leaves a name and phone in the website chat or the test chat, and the conversation gets a request for the team. Razgovori shows "Otvoren zahtev" in the list and a "Zahtev za tim" card with name, phone (`tel:` link), what they want and the preferred time. Any member marks it "Označi kao rešeno" or "Vrati u otvorene". The overview of a set-up firm shows "N otvorenih zahteva" with a link to the filter.
+- **Code:**
+  - extraction rules and schema in `lib/assistant/requests.ts`;
+  - capture after the reply in `lib/assistant/capture.ts`, run with `after()` from the chat endpoint and the test chat action;
+  - a generic structured-output call `askForJson` in `lib/assistant/anthropic.ts`;
+  - database access in `lib/db/requests.ts`;
+  - migration `0012_customer_requests.sql` (table, `upsert_customer_request` not granted, `site_chat_record_request`, `record_test_request`, `set_request_status`, the export with requests).
+  - The replies themselves are unchanged.
+- **Local development:** the mock provider answers the extraction with a "Probni klijent" request when a customer line holds a phone number.
+- **Not yet:** email or push notifications to the team (no sending domain). Requests from phone calls come with telephony.
+
 **Live (2026-11-30):** PR [aionogi/aisistent#7](https://github.com/aionogi/aisistent/pull/7) with the preview page is merged; the user reports that everything works on the live site. The user's older computer (`C:\Users\Djordje\Desktop\aisistent\aisistent`) needed `npm.cmd` or `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, because PowerShell blocked `npm.ps1`.
 
 **Checkpoint — preview page for the website chat (2026-11-29):** at the user's request, "Kanali" links to "Pogledaj na probnoj stranici" (`/org/<id>/site-preview/`), because the user has no own domain yet.
@@ -334,6 +348,29 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Requests for the team (2026-11-30)
+
+- **Unit, `tests/unit/requests.test.ts` (5 tests):**
+  - phone numbers in the customer's own messages start an extraction; sizes, dates and the assistant's numbers do not;
+  - parsing keeps a request only when every field holds up and the customer wrote that phone number;
+  - the conversation is fenced as data;
+  - Serbian plurals of open requests;
+  - the JSON request sends `json_schema` at low effort and returns null for non-JSON or a refusal.
+- **Database, `tests/db/requests.test.ts` (5 tests):**
+  - one request per conversation, updated on later turns; the conversation gets the name, phone and "Za vaš tim";
+  - checks again in the database; no request through an unknown or foreign token;
+  - test requests for editors' own test conversations only;
+  - any member marks done or reopens, audited, nobody outside;
+  - no direct writes, the export holds requests, deletion cascades.
+- **Capture, `tests/db/capture.test.ts` (4 tests):**
+  - the request is read from the stored conversation, and its usage is counted;
+  - no phone number means no provider request; a made-up number or a spent budget stores nothing;
+  - provider failures are swallowed;
+  - a member's context records nothing.
+- **HTTP (1 new test):** a visitor message with a name and phone becomes an open request after the reply. The overview says "1 otvoren zahtev", and Razgovori with `?filter=open` shows the card and the `tel:` link. A member marks it done through the Server Action (`handled_by` is that member), and the list then says "Zahtev rešen".
+- **Browser** (`npm run dev:local-auth`, desktop and iPhone 13): the request card, "Označi kao rešeno" and "Vrati u otvorene", the filter count, no horizontal overflow, no console errors.
+- **Validation:** `npm run typecheck`; `npm test` 296/296; `npm run test:e2e` 35/35; `npm run build`. Not run here: `npm run test:recovery` (CI runs it).
 
 ### Preview page for the website chat (2026-11-29)
 
