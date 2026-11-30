@@ -117,7 +117,7 @@ On 2026-11-26 the live test chat answered through Anthropic with the firm's data
 
 Until R23 is resolved it is for test websites only. It advances the knowledge, limits and prompt-boundary items below without completing them.
 
-- [ ] Select approved AI/speech and telephony providers and record their operational constraints.
+- [ ] Select approved AI/speech and telephony providers and record their operational constraints. *(Options researched 2026-11-30 in `research/telephony-serbia.md`; no provider chosen yet.)*
 - [ ] Add a Node.js voice gateway if persistent audio connections require it.
 - [ ] Verify incoming provider events and bind media connections to authorized call sessions.
 - [ ] Connect approved business knowledge and validated tools through tenant-aware services.

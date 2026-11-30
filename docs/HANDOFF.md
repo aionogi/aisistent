@@ -4,6 +4,16 @@ Updated: 2026-11-26.
 
 ## Current objective
 
+**Live (2026-11-30):** PR [aionogi/aisistent#8](https://github.com/aionogi/aisistent/pull/8) (requests for the team) is merged; CI passed 296 unit/database, 35 HTTP and 11 recovery tests. The user must apply migration 0012 with `npm run migrate:supabase`.
+
+**Research — telephony for Serbia (2026-11-30):** [docs/research/telephony-serbia.md](research/telephony-serbia.md) covers:
+- how firms forward unanswered calls (`**61*`);
+- where to get a +381 number (Twilio has no Serbian voice numbers; Telnyx, Zadarma and domestic operators do);
+- Serbian speech-to-text (Soniox, Deepgram, Azure) and text-to-speech (Azure sr-RS; ElevenLabs lists only Croatian);
+- self-run LiveKit Agents with the Anthropic plugin versus hosted platforms, rough cost per minute, and legal points.
+
+The proposal is a LiveKit Agents prototype in Node.js with Soniox or Deepgram, Azure sr-RS voices, Claude Haiku and a SIP trunk. It waits on the user's decisions: company registration, self-run or hosted, and the accounts to create. Nothing was built or bought.
+
 **Decision (2026-11-30):** for now the product serves Serbia only; EU data processing is not pursued. R23 is now framed under Serbia's Law on Personal Data Protection: the transfer to Anthropic's API in the US needs a lawyer's confirmation before real customers. The Kanali notice now says that messages are processed by an AI service in the US.
 
 **Checkpoint — requests for the team (2026-11-30):** at the user's choice of next M4 step. Built locally and tested; **needs migration 0012 after the merge**.
