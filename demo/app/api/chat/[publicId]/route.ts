@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
+import { captureVisitorRequest } from "../../../../lib/assistant/capture.ts";
 import { assistantConfig } from "../../../../lib/assistant/config.ts";
 import { getPool } from "../../../../lib/db/pool.ts";
 import { clientIdentity } from "../../../../lib/operations/rate-limits.ts";
@@ -56,11 +58,17 @@ export async function POST(request: Request, context: RouteContext<"/api/chat/[p
   const { publicId } = await context.params;
   const identity = clientIdentity(request.headers);
 
+  const config = assistantConfig();
   const result = body.type === "message"
-    ? await answerVisitor({ pool, config: assistantConfig(), identity, requestId }, { publicId, token: body.token, message: body.message })
+    ? await answerVisitor({ pool, config, identity, requestId }, { publicId, token: body.token, message: body.message })
     : body.type === "history"
       ? await visitorHistory({ pool, identity, requestId }, { publicId, token: body.token })
       : null;
   if (!result) return refuse(400);
+  // A request for the team (name, phone, what the visitor wants) is recorded after the reply is sent.
+  if (result.status === "ok" && "token" in result) {
+    const token = result.token;
+    after(() => captureVisitorRequest({ pool, config, requestId }, { publicId, token }));
+  }
   return result.status === "ok" ? reply(result) : reply(result, STATUS[result.code], result.retryAfterSeconds);
 }

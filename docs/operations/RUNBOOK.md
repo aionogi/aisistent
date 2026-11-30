@@ -251,6 +251,14 @@ Limits: 12 test messages per minute per person, 200 per firm in 24 hours, 500 ch
 
 What leaves the app: each test message sends the firm's settings, knowledge base and that conversation's history to Anthropic. Anthropic's API processes it outside the EU (risk R23 in `m3-evidence.md`). Logs and Sentry get only the operation and a fixed code (`key_rejected` means a wrong or revoked key; `rate_limited` or `overloaded` means wait). The message text and the key never reach them. Ask testers not to type real customers' data.
 
+## Requests for the team
+
+When a customer leaves a name and a phone number in the test chat or the website chat, the app records a request for the firm's team. The request holds the name, the phone number, what the customer wants (appointment, callback, question, complaint or other) and the preferred time. It appears under "Razgovori", where the "Otvoreni zahtevi" filter lists open ones. The overview counts them. Any member can mark a request done ("Označi kao rešeno") or open again; both are recorded in the activity log.
+- **How it is taken:** after the reply is sent (Next.js `after()`), a second small request to the AI provider reads the conversation and returns a fixed JSON shape (`lib/assistant/requests.ts`, `capture.ts`). This runs only when the customer wrote something that looks like a phone number. The phone number must appear in what the customer wrote, or nothing is stored.
+- **Cost:** each extraction counts toward the daily budget, at low effort.
+- **Failures:** they are logged with a fixed code and never reach the customer.
+- **Notifications:** none yet. Email needs the firm's sending domain (see "Invitation emails"); until then the team looks at Razgovori.
+
 ## Website chat
 
 M4's second step: a chat that firms put on their own websites. Owners and admins turn it on in the workspace under "Kanali" (`/org/<id>/channels/`), list up to five https websites that may show it, set a daily message limit, and copy a one-line embed code:
@@ -263,7 +271,7 @@ M4's second step: a chat that firms put on their own websites. Owners and admins
 
 Turn it on:
 
-1. Apply migrations `0010_site_chat.sql` and `0011_site_chat_preview.sql` with `npm run migrate:supabase` from the trusted computer (no password or secret changes).
+1. Apply migrations `0010_site_chat.sql`, `0011_site_chat_preview.sql` and `0012_customer_requests.sql` with `npm run migrate:supabase` from the trusted computer (no password or secret changes).
 2. Check that `RATE_LIMIT_IP_HEADER=x-forwarded-for` is set in Vercel. Without it every visitor of every firm shares one per-address budget of 8 messages a minute.
 3. Until risk R23 is resolved, turn the chat on only for a test website, never one with real customers (the Kanali page says so too).
 4. Put the embed code on the test website's pages. A site with its own Content-Security-Policy must allow this site's address in `script-src` and `frame-src`. Ask a question, then check the conversation under "Razgovori".

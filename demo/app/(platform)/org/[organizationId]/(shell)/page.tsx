@@ -4,6 +4,7 @@ import { getCurrentAccount } from "../../../../../lib/auth/account.ts";
 import { ForbiddenError, withOrganization } from "../../../../../lib/db/context.ts";
 import { countConversations, listConversations } from "../../../../../lib/db/conversations.ts";
 import { getPool } from "../../../../../lib/db/pool.ts";
+import { countOpenRequests, listRequests } from "../../../../../lib/db/requests.ts";
 import { listInvitations, listMembers } from "../../../../../lib/db/team.ts";
 import { dayInBelgrade } from "../../../../../lib/workspace/format.ts";
 
@@ -23,7 +24,9 @@ export default async function OrganizationOverviewPage({ params }: PageProps<"/o
         members: (await listMembers(client)).length,
         pendingInvitations: invitations.filter((invitation) => !invitation.acceptedAt && !invitation.revokedAt && invitation.expiresAt.getTime() > now).length,
         conversationCount: await countConversations(client),
+        openRequests: await countOpenRequests(client),
         recent: await listConversations(client, 3),
+        requests: await listRequests(client, 50),
       };
     });
   } catch (error) {
@@ -37,7 +40,16 @@ export default async function OrganizationOverviewPage({ params }: PageProps<"/o
       members={data.members}
       pendingInvitations={data.pendingInvitations}
       conversationCount={data.conversationCount}
-      recent={data.recent.map((row) => ({ ...row, startedAt: row.startedAt.toISOString(), endedAt: row.endedAt?.toISOString() ?? null }))}
+      openRequests={data.openRequests}
+      recent={data.recent.map((row) => {
+        const request = data.requests.find((item) => item.conversationId === row.id);
+        return {
+          ...row,
+          startedAt: row.startedAt.toISOString(),
+          endedAt: row.endedAt?.toISOString() ?? null,
+          request: request ? { id: request.id, kind: request.kind, customerName: request.customerName, customerPhone: request.customerPhone, details: request.details, preferredTime: request.preferredTime, status: request.status } : null,
+        };
+      })}
     />
   );
 }

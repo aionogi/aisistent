@@ -16,7 +16,18 @@ export type MockAnthropic = {
   stop: () => Promise<void>;
 };
 
+/** For a structured-output request (the team request extraction): a request when a customer line holds a phone number. */
+function defaultJson(request: MockRequest): MockReply {
+  const input = String(request.body.messages.at(-1)?.content ?? "");
+  const phone = input.split("\n").filter((line) => line.startsWith("Customer:")).map((line) => line.match(/\+?\d[\d\s/.-]{4,}\d/)?.[0]).find(Boolean);
+  const value = phone
+    ? { request: { kind: "other", name: "Probni klijent", phone, details: "Lokalni probni zahtev, bez AI-ja.", preferred_time: null } }
+    : { request: null };
+  return { text: JSON.stringify(value), inputTokens: 600, outputTokens: 30 };
+}
+
 const defaultReply = (request: MockRequest): MockReply => {
+  if ((request.body.output_config as { format?: unknown } | undefined)?.format) return defaultJson(request);
   const last = request.body.messages.at(-1)?.content ?? "";
   return { text: `Lokalni probni odgovor, bez AI-ja: primio sam poruku „${String(last).slice(0, 120)}“.`, inputTokens: 1200, outputTokens: 40 };
 };

@@ -7,6 +7,7 @@ import { mfaRequired } from "../../../../../../lib/auth/auth0.ts";
 import { canManage, ForbiddenError, withOrganization } from "../../../../../../lib/db/context.ts";
 import { deleteConversation } from "../../../../../../lib/db/conversations.ts";
 import { getPool } from "../../../../../../lib/db/pool.ts";
+import { setRequestStatus } from "../../../../../../lib/db/requests.ts";
 import { actionLimit, actionLog } from "../../../../../../lib/operations/action-guard.ts";
 
 export type ConversationActionResult = { error: string | null };
@@ -30,4 +31,26 @@ export async function deleteConversationAction(organizationId: string, conversat
   if (!deleted) return { error: "Razgovor nije obrisan: ne postoji više ili nemate pravo da ga obrišete." };
   revalidatePath(`/org/${organizationId}/conversations/`);
   redirect(`/org/${organizationId}/conversations/`);
+}
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Any member marks a request for the team done, or open again; the database checks membership and the organization. */
+export async function setRequestStatusAction(organizationId: string, requestId: unknown, status: unknown): Promise<ConversationActionResult> {
+  const account = await getCurrentAccount();
+  const pool = getPool();
+  if (!account || !pool) return { error: "Sesija je istekla. Prijavite se ponovo." };
+  const limitError = await actionLimit(pool, "request.status", account.userId);
+  if (limitError) return { error: limitError };
+  if (typeof requestId !== "string" || !uuidPattern.test(requestId) || (status !== "open" && status !== "done")) return { error: "Neispravan zahtev." };
+  try {
+    await withOrganization(pool, { userId: account.userId, organizationId }, (client) => setRequestStatus(client, requestId, status));
+  } catch (error) {
+    await actionLog("request.status", error instanceof ForbiddenError ? "denied" : "error", error);
+    return { error: error instanceof ForbiddenError ? "Nemate pristup ovoj firmi." : "Izmena trenutno nije moguća. Pokušajte ponovo." };
+  }
+  await actionLog("request.status", "success");
+  revalidatePath(`/org/${organizationId}/conversations/`);
+  revalidatePath(`/org/${organizationId}/`);
+  return { error: null };
 }
