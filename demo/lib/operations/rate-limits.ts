@@ -35,6 +35,11 @@ export const RATE_POLICIES = {
   "site.daily": { limit: 300, seconds: 86400 },
   // Any member marks requests for the team done or open again.
   "request.status": { limit: 60, seconds: 60 },
+  // Each test call is up to five minutes of paid speech and AI: per person, and per firm over 24 hours.
+  "voice.call": { limit: 10, seconds: 3600 },
+  "voice.daily": { limit: 30, seconds: 86400 },
+  // The voice worker's requests to this site, per client address.
+  "voice.worker": { limit: 120, seconds: 60 },
 } as const satisfies Record<Operation, { limit: number; seconds: number }>;
 
 /** Select budgets using a fixed route class, never attacker-controlled paths or query strings. */

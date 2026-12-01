@@ -9,6 +9,8 @@ const projectDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 
 export type MockUser = { sub: string; email: string; name: string; emailVerified: boolean; mfa: boolean };
 
+/** Test-only values for the voice test call; no LiveKit server is contacted by the tests. */
+export const TEST_VOICE = { url: "ws://127.0.0.1:7880", apiKey: "test-livekit-key", apiSecret: "test-livekit-secret-0123456789abcdef0123", agentSecret: "test-voice-agent-secret-0123456789abcdef" } as const;
 export const TEST_ASSISTANT_KEY = "test-only-anthropic-key";
 export const DEFAULT_MOCK_USER: MockUser = { sub: "mock|ana", email: "ana@example.test", name: "Ana Test", emailVerified: true, mfa: true };
 export const TEST_EMAIL_TOKEN = "lm_test_only_token";
@@ -43,7 +45,7 @@ async function waitForHttp(url: string, server: ChildProcess, timeoutMs: number)
  * `next dev` configured for both. Development only — the Auth0 SDK refuses
  * the insecure (http) provider when NODE_ENV is production.
  */
-export async function startLocalAuthStack(options: { appPort: number; issuerPort: number; user?: MockUser; quiet?: boolean; cronSecret?: string; sentryDsn?: string; emailApiUrl?: string; assistantApiUrl?: string }): Promise<LocalAuthStack> {
+export async function startLocalAuthStack(options: { appPort: number; issuerPort: number; user?: MockUser; quiet?: boolean; cronSecret?: string; sentryDsn?: string; emailApiUrl?: string; assistantApiUrl?: string; voice?: boolean }): Promise<LocalAuthStack> {
   const db = await startTestDatabase();
   const user: MockUser = { ...(options.user ?? DEFAULT_MOCK_USER) };
 
@@ -98,6 +100,7 @@ export async function startLocalAuthStack(options: { appPort: number; issuerPort
       ...(options.emailApiUrl ? { LETTERMINT_API_URL: options.emailApiUrl, LETTERMINT_API_TOKEN: TEST_EMAIL_TOKEN, EMAIL_FROM: "aisistent <pozivi@example.test>" } : {}),
       // A mock Messages API (tests/support/mock-anthropic.ts); never a real key.
       ...(options.assistantApiUrl ? { ASSISTANT_ENABLED: "true", ANTHROPIC_API_KEY: TEST_ASSISTANT_KEY, ASSISTANT_API_URL: options.assistantApiUrl } : {}),
+      ...(options.voice ? { VOICE_ENABLED: "true", LIVEKIT_URL: TEST_VOICE.url, LIVEKIT_API_KEY: TEST_VOICE.apiKey, LIVEKIT_API_SECRET: TEST_VOICE.apiSecret, VOICE_AGENT_SECRET: TEST_VOICE.agentSecret } : {}),
       NEXT_TELEMETRY_DISABLED: "1",
     },
     stdio: options.quiet ? "ignore" : "inherit",

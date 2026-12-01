@@ -3,6 +3,7 @@ import { assistantBudgetAvailable, getTestTranscript, recordAssistantUsage, type
 import { withOrganization } from "../db/context.ts";
 import { recordSiteChatRequest, recordTestRequest } from "../db/requests.ts";
 import { getSiteThread, recordSiteChatUsage } from "../db/site-chat.ts";
+import { recordVoiceRequest, recordVoiceUsage, voiceSessionTranscript } from "../db/voice.ts";
 import { logEvent } from "../operations/logging.ts";
 import { visitorTokenHash } from "../site-chat/token.ts";
 import { askForJson } from "./anthropic.ts";
@@ -61,6 +62,24 @@ export async function captureTestRequest(context: { pool: Pool; config: Assistan
     return request;
   } catch (cause) {
     logEvent("action.failed", { operation: "assistant.message", outcome: "error", requestId }, cause);
+    return null;
+  }
+}
+
+/** For a finished test call, from the stored transcript. */
+export async function captureVoiceRequest(context: { pool: Pool; config: AssistantConfig | null; requestId?: string }, sessionId: string): Promise<CustomerRequest | null> {
+  const { pool, config, requestId } = context;
+  if (!config) return null;
+  try {
+    const transcript = await voiceSessionTranscript(pool, sessionId);
+    if (!transcript || !customerGavePhone(transcript)) return null;
+    if (!(await assistantBudgetAvailable(pool, config.dailyBudgetMicrodollars))) return null;
+    const { request, usage } = await extractRequest(config, transcript);
+    if (usage) await recordVoiceUsage(pool, sessionId, { inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, costMicrodollars: costMicrodollars(config.model, usage) });
+    if (request) await recordVoiceRequest(pool, sessionId, request);
+    return request;
+  } catch (cause) {
+    logEvent("action.failed", { operation: "voice.call", outcome: "error", requestId }, cause);
     return null;
   }
 }
