@@ -5,6 +5,7 @@ import { siteChatFrameOrigins } from "./lib/db/site-chat.ts";
 import { reportingOrigin } from "./lib/observability/reporting.ts";
 import { checkRateLimit, clientIdentity, limitMessage, requestOperation } from "./lib/operations/rate-limits.ts";
 import { contentSecurityPolicy } from "./lib/security/content-security-policy.ts";
+import { livekitOrigins, voiceConfig } from "./lib/voice/config.ts";
 import { forgetOrganizationCookie } from "./lib/workspace/entry.ts";
 
 /**
@@ -33,6 +34,12 @@ async function frameAncestors(pathname: string): Promise<string[] | null> {
   }
 }
 
+/** The voice test call connects the browser to LiveKit; only when voice is configured. */
+function voiceOrigins(): string[] {
+  const voice = voiceConfig();
+  return voice ? livekitOrigins(voice) : [];
+}
+
 export async function proxy(request: NextRequest) {
   const requestId = crypto.randomUUID();
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -42,6 +49,7 @@ export async function proxy(request: NextRequest) {
     process.env.NODE_ENV === "development",
     reportingOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN),
     siteChat ? await frameAncestors(request.nextUrl.pathname) : null,
+    voiceOrigins(),
   );
 
   // Every POST is covered, including native form submissions without Next-Action.

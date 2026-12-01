@@ -7,7 +7,7 @@
 - `docs/MILESTONES.md`: dependencies and acceptance criteria.
 - `demo/AGENTS.md`: installed Next.js guidance.
 
-The current application lives in `demo/`. The older `ai-asistent-plan.md` is an architecture proposal; do not treat proposed components as implemented or create its entire future structure as part of a small task.
+The current application lives in `demo/`. The voice worker for test calls is a separate Node.js program in `voice/` (`voice/README.md`); run its `npm run typecheck` and `npm test` when changing it. The older `ai-asistent-plan.md` is an architecture proposal; do not treat proposed components as implemented or create its entire future structure as part of a small task.
 
 ## Product constraints
 

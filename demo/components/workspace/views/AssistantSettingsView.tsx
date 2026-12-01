@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CircleAlert, CircleCheck, MessagesSquare } from "lucide-react";
+import { CircleAlert, CircleCheck, MessagesSquare, PhoneCall } from "lucide-react";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { formatUpdatedAt } from "../../../lib/workspace/format";
 import type { StepId } from "../../../lib/workspace/types";
@@ -72,7 +72,12 @@ export default function AssistantSettingsView() {
         description={environment.mode === "demo" ? "Izmene se odmah primenjuju na nacrt u ovoj kartici i na primere razgovora."
           : readOnly ? "Pregled podešavanja asistenta vaše firme." : "Izmene se automatski čuvaju za vašu firmu i odmah se vide u primerima razgovora."}
         actions={environment.mode === "organization" && !readOnly
-          ? <Link href={workspacePath(environment, "assistant/test")} className={styles.primaryLink}><MessagesSquare size={16} aria-hidden="true" />Isprobaj asistenta</Link>
+          ? (
+            <>
+              <Link href={workspacePath(environment, "assistant/call")} className={styles.secondaryAction}><PhoneCall size={16} aria-hidden="true" />Probni poziv</Link>
+              <Link href={workspacePath(environment, "assistant/test")} className={styles.primaryLink}><MessagesSquare size={16} aria-hidden="true" />Isprobaj asistenta</Link>
+            </>
+          )
           : undefined}
       />
 

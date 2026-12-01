@@ -67,6 +67,7 @@ Import the GitHub repository with **Root Directory `demo`** (Next.js preset, def
 | `ASSISTANT_ENABLED`, `ANTHROPIC_API_KEY` | Optional: see "AI assistant (Anthropic)". The key is a secret; the assistant is off unless `ASSISTANT_ENABLED` is exactly `true` and a key is set |
 | `ASSISTANT_MODEL`, `ASSISTANT_DAILY_BUDGET_USD` | Optional: default `claude-haiku-5-5` and `1` (US dollars per UTC day, all firms together) |
 | `ASSISTANT_EFFORT` | Optional: `low`, `medium` (default) or `high`, how much the model thinks before each reply. At `low` Haiku sometimes corrected itself in the visible reply |
+| `VOICE_ENABLED`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `VOICE_AGENT_SECRET` | Optional: see "Voice test call (LiveKit)". The API secret and `VOICE_AGENT_SECRET` are secrets; the test call is off unless `VOICE_ENABLED` is exactly `true`, every value is set and the AI assistant is on. `VOICE_AGENT_NAME` is optional (default `aisistent-voice`) |
 
 Never set `DATABASE_ADMIN_URL` or `DATABASE_APP_PASSWORD` in Vercel. After saving the variables, **redeploy** (variables apply to new deployments only). In the Auth0 application add `https://<project>.vercel.app/auth/callback` (callback) and `https://<project>.vercel.app/` (logout).
 
@@ -119,6 +120,9 @@ The PostgreSQL limiter atomically admits a bounded number of requests per fixed 
 | Website chat messages | 8 / minute and 40 / hour | Ingress IP or shared fallback |
 | Website chat conversation reloads | 30 / minute | Ingress IP or shared fallback |
 | Website chat messages per firm | The firm's daily limit (default 300, 10 to 5,000) / 24 hours | Organization, counted only for messages that reach its assistant |
+| Voice test calls | 10 / hour | Verified server-resolved account |
+| Voice test calls per firm | 30 / 24 hours | Organization, counted after membership, MFA and budget checks |
+| Voice worker requests (open and finish a call) | 120 / minute | Ingress IP or shared fallback, before the secret is checked |
 
 User budgets span organizations and sessions. Callbacks and logout have separate budgets so a login burst does not consume their quota. Proxy rejection returns 429 and `Retry-After`, `Cache-Control: no-store`, and a server-generated `x-request-id`. Limiter failures return 503 with a 30-second retry instruction. Action-level rejections use the existing Serbian form/save error UI; they perform no write. Unsaved editor changes remain in browser memory; after waiting, editing again triggers another save.
 
@@ -286,6 +290,39 @@ Protection against abuse, cheapest first (`lib/site-chat/conversation.ts`):
 - Turning the chat off on the Kanali page stops it at once. `ASSISTANT_ENABLED` stops every AI request.
 
 Network floods are the hosting layer's job: Vercel's platform protection now, and Cloudflare with a Turnstile challenge if abusive traffic appears (not built). Logs and Sentry get only the operation and an outcome, never the visitor's text.
+
+## Voice test call (LiveKit)
+
+M4 telephony, step 1: owners and admins talk to their firm's assistant by voice from the browser, as a customer would on the phone ("Asistent" → "Probni poziv", `/org/<id>/assistant/call/`). It needs no company and no phone number. Steps 2 (a real +381 number through SIP) and 3 (a pilot) come later (`docs/research/telephony-serbia.md`).
+
+How it works:
+- The page asks the server for a call (`startTestCallAction`): the server checks the role, MFA, both limits above and the daily budget, creates a voice session in the database (migration `0013_voice_test_call.sql`, valid 10 minutes) and returns a LiveKit token for the room `test-call-<session id>`. The token asks LiveKit to dispatch the voice worker into that room.
+- The browser joins the room and sends the microphone audio. LiveKit Cloud carries the audio and starts a job on the voice worker (`voice/`, a separate Node.js program).
+- The worker opens the call once (`POST /api/voice/session/` with `VOICE_AGENT_SECRET`) and gets the greeting and instructions built from the firm's settings and knowledge. It never gets database access.
+- It hears the caller (Soniox or Deepgram, Serbian), answers with Claude (the same model as the text assistant) and speaks with Azure's Serbian voice (`sr-Latn-RS-SophieNeural` by default). The greeting always says that an AI answers.
+- When the caller hangs up, the provider fails or 5 minutes pass, the worker reports the text transcript and what was used (`POST /api/voice/finish/`) and closes the room. The call appears under "Razgovori" as "Probni poziv"; a name and phone number in it make a request for the team. Its cost counts toward the daily budget.
+- **No audio is recorded:** the worker starts the session with `record: false`, and LiveKit's room recording (Egress) is never started. Only the text transcript is stored, with the firm's retention, export and deletion.
+
+### Accounts (the user creates them; values go only into Vercel and `voice/.env.local`, never into chat)
+
+1. **LiveKit Cloud** (cloud.livekit.io): create a project. The free Build plan includes 1,000 agent session minutes a month as a hard cap (no overage), up to 5 calls at once ([pricing](https://docs.livekit.io/home/cloud/pricing/), read 2026-12-01). From Settings → API keys take the project URL (`wss://….livekit.cloud`), an API key and its secret. Under the project's settings, check that no recording or transcript collection is turned on.
+2. **Soniox** (soniox.com, speech-to-text): pay as you go, about $0.12 per hour of real-time audio; new accounts no longer get free credits ([pricing](https://soniox.com/pricing), read 2026-12-01). Add a few dollars and create an API key. Alternative: **Deepgram** with `STT_PROVIDER=deepgram` (check that the chosen model handles `sr`).
+3. **Azure Speech** (portal.azure.com): create a "Speech" resource in an EU region, for example West Europe or Germany West Central (the free F0 tier is enough for tests). From "Keys and Endpoint" take Key 1 and the region name (`westeurope`).
+4. **Anthropic:** the worker uses the same key as the site ("AI assistant (Anthropic)" above).
+
+### Turn it on
+
+1. After the pull request is merged: apply migration `0013_voice_test_call.sql` with `npm run migrate:supabase` from the trusted computer (no password or secret changes).
+2. Generate `VOICE_AGENT_SECRET` on your computer: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` prints 64 random characters. Copy it straight into Vercel and `voice/.env.local`.
+3. In Vercel, Production only: `VOICE_ENABLED=true`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `VOICE_AGENT_SECRET`. The AI assistant must already be on. Redeploy. The site's Content-Security-Policy then allows the browser to reach the LiveKit project, and nothing else.
+4. Start the worker on your computer (`voice/README.md`): copy `voice/.env.example` to `voice/.env.local`, fill it in, then `npm.cmd ci`, `npm.cmd run check` and `npm.cmd start` in `voice/`. It must keep running during calls. Calls made while no worker runs end after 20 seconds with "Asistent se nije javio".
+5. As an owner with MFA, open "Probni poziv", allow the microphone, and talk: a question the knowledge base answers, one it does not, and a booking with a name and phone number. Check the transcript and the request under "Razgovori". Record the date, how fast the replies came and how well names and numbers were understood in `docs/HANDOFF.md`.
+
+Emergency stop: set `VOICE_ENABLED` to `false` and redeploy (no new calls), or stop the worker (calls end unanswered). `ASSISTANT_ENABLED=false` stops calls too. To rotate `VOICE_AGENT_SECRET`, change it in Vercel and `voice/.env.local` together and redeploy.
+
+What leaves the app during a call: the caller's audio goes to LiveKit Cloud and Soniox (or Deepgram); the firm's settings, knowledge and the transcript go to Anthropic; the assistant's sentences go to Azure (EU region). LiveKit, Soniox, Deepgram and Anthropic are US companies (risk R25 in `m3-evidence.md`). Test with your own voice and invented data only.
+
+Limits: 5 minutes per call (the worker says goodbye 10 seconds before; the browser ends the call 15 seconds after the limit if the worker does not), 10 calls an hour per person, 30 a day per firm, one worker job per session (a session opens once, within 10 minutes). The worker's two endpoints refuse requests without the secret, and each report is checked (at most 200 messages of 4,000 characters, usage within fixed bounds). Cost estimate per call (`lib/voice/pricing.ts`): Claude tokens at the model's rates, speech-to-text at $0.12 per hour and Azure at $16 per million characters; check these against the providers' prices.
 
 ## Backups and isolated restore drill
 

@@ -117,8 +117,10 @@ On 2026-11-26 the live test chat answered through Anthropic with the firm's data
 
 Until R23 is resolved it is for test websites only. It advances the knowledge, limits and prompt-boundary items below without completing them.
 
-- [ ] Select approved AI/speech and telephony providers and record their operational constraints.
-- [ ] Add a Node.js voice gateway if persistent audio connections require it.
+**Telephony step 1 — voice test call from the browser (2026-12-01, built locally, off until the accounts exist):** owners and admins talk to their assistant by voice ("Probni poziv"). LiveKit Cloud carries the audio to a separate Node.js worker (`voice/`) with Soniox or Deepgram speech-to-text, Claude and Azure's Serbian voice. Transcripts are stored as "Probni poziv" conversations, with no audio recorded. A real call has not been made yet. It advances the provider, voice gateway, session binding, limits and privacy items below without completing them.
+
+- [ ] Select approved AI/speech and telephony providers and record their operational constraints. *(Options researched 2026-11-30 in `research/telephony-serbia.md`; the test call uses LiveKit Cloud, Soniox or Deepgram and Azure Speech, not yet approved for real callers.)*
+- [ ] Add a Node.js voice gateway if persistent audio connections require it. *(The `voice/` worker exists; it runs on the user's computer for tests.)*
 - [ ] Verify incoming provider events and bind media connections to authorized call sessions.
 - [ ] Connect approved business knowledge and validated tools through tenant-aware services.
 - [ ] Implement interruption, timeout, completion, and human-handoff paths.

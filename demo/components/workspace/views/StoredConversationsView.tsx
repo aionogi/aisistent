@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, ClipboardList, FlaskConical, Globe, MessageSquare, Phone, RotateCcw, Search, SearchX, Trash2, type LucideIcon } from "lucide-react";
+import { Check, ClipboardList, FlaskConical, Globe, MessageSquare, Phone, PhoneCall, RotateCcw, Search, SearchX, Trash2, type LucideIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { ConversationActionResult } from "../../../app/(platform)/org/[organizationId]/(shell)/conversations/actions";
 import { REQUEST_KINDS, type CustomerRequest } from "../../../lib/assistant/requests";
@@ -50,10 +50,11 @@ export const CHANNELS: Record<ConversationChannel, { label: string; icon: Lucide
   message: { label: "Poruka", icon: MessageSquare },
   test: { label: "Probni razgovor", icon: FlaskConical },
   web: { label: "Chat sa sajta", icon: Globe },
+  test_call: { label: "Probni poziv", icon: PhoneCall },
 };
 
 export const displayName = (row: Pick<ConversationRow, "channel" | "customerName" | "customerContact">) =>
-  row.customerName ?? row.customerContact ?? (row.channel === "test" ? "Probni razgovor" : row.channel === "web" ? "Posetilac sajta" : "Nepoznat klijent");
+  row.customerName ?? row.customerContact ?? (row.channel === "test" ? "Probni razgovor" : row.channel === "test_call" ? "Probni poziv" : row.channel === "web" ? "Posetilac sajta" : "Nepoznat klijent");
 // Letters only, so a phone number shown in place of a name gives "?" rather than "+6".
 export const initials = (name: string) => name.split(/\s+/).filter((part) => /^\p{L}/u.test(part)).slice(0, 2).map((part) => part[0]!.toUpperCase()).join("") || "?";
 function duration(row: ConversationRow): string | null {
@@ -211,7 +212,7 @@ export default function StoredConversationsView({ conversations, selectedId, mes
                 <ol className={styles.transcript} aria-label="Tok razgovora">
                   {messages.map((message, index) => (
                     <li key={index} className={`${styles.bubble} ${message.speaker === "customer" ? styles.callerBubble : styles.assistantBubble}`}>
-                      <span className={styles.bubbleSpeaker}>{message.speaker === "assistant" ? assistantName : message.speaker === "team" ? "Vaš tim" : selected.channel === "test" ? "Vi" : displayName(selected)}</span>
+                      <span className={styles.bubbleSpeaker}>{message.speaker === "assistant" ? assistantName : message.speaker === "team" ? "Vaš tim" : selected.channel === "test" || selected.channel === "test_call" ? "Vi" : displayName(selected)}</span>
                       <p>{message.body}</p>
                     </li>
                   ))}
@@ -232,7 +233,7 @@ export default function StoredConversationsView({ conversations, selectedId, mes
 
       {canDelete && (
         <ConfirmDialog open={confirmDelete} title="Obrisati razgovor?" confirmLabel="Obriši razgovor" onClose={() => setConfirmDelete(false)} onConfirm={deleteSelected}>
-          <p>{selected?.channel === "test" ? "Probni razgovor i njegov zapis biće trajno obrisani." : <>Razgovor sa „{selected ? displayName(selected) : ""}“ i njegov zapis biće trajno obrisani.</>}</p>
+          <p>{selected?.channel === "test" || selected?.channel === "test_call" ? `${CHANNELS[selected.channel].label} i njegov zapis biće trajno obrisani.` : <>Razgovor sa „{selected ? displayName(selected) : ""}“ i njegov zapis biće trajno obrisani.</>}</p>
         </ConfirmDialog>
       )}
     </>

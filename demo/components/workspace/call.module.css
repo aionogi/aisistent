@@ -1,0 +1,28 @@
+/* Voice test call: the assistant's initial, the call status, and call controls. */
+
+.panel { display: grid; justify-items: center; gap: 10px; max-width: 560px; padding: 32px 24px 24px; border: 1px solid var(--line); border-radius: 14px; background: #fff; text-align: center; }
+.panel h2 { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; }
+.avatar { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--selected); color: var(--blue); font-size: 32px; font-weight: 800; transition: box-shadow .2s; }
+.speaking { box-shadow: 0 0 0 6px #dce8ff, 0 0 0 12px #eef4ff; }
+.status { margin: 0; font-size: 14px; color: var(--secondary-text); min-height: 22px; }
+.timer { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.notice { justify-self: stretch; text-align: left; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.callButton, .endButton { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 22px; border: 0; border-radius: 24px; color: #fff; font-size: 15px; font-weight: 700; }
+.callButton { background: var(--positive); }
+.callButton:hover { background: #276a4d; }
+.endButton { background: var(--danger); }
+.endButton:hover:not(:disabled) { background: #93190f; }
+.endButton:disabled { opacity: .5; }
+.hint { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--secondary-text); text-align: left; }
+.hint a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+.audio { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar { transition: none; }
+}
+
+@media (max-width: 520px) {
+  .panel { padding: 24px 16px 18px; }
+  .controls > * { flex: 1 1 100%; justify-content: center; }
+}

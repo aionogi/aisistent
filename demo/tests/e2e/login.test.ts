@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { RATE_POLICIES } from "../../lib/operations/rate-limits.ts";
-import { DEFAULT_MOCK_USER, startLocalAuthStack, TEST_ASSISTANT_KEY, TEST_EMAIL_TOKEN, type LocalAuthStack } from "../support/local-auth-stack.ts";
+import { DEFAULT_MOCK_USER, startLocalAuthStack, TEST_ASSISTANT_KEY, TEST_EMAIL_TOKEN, TEST_VOICE, type LocalAuthStack } from "../support/local-auth-stack.ts";
 import { startMockAnthropic, type MockAnthropic } from "../support/mock-anthropic.ts";
 import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
@@ -50,7 +50,7 @@ before(async () => {
     });
   });
   await new Promise<void>((resolve) => reportingServer.listen(REPORTING_PORT, "127.0.0.1", resolve));
-  stack = await startLocalAuthStack({ appPort: 4391, issuerPort: 4491, quiet: true, cronSecret: CRON_SECRET, sentryDsn: `http://testkey@127.0.0.1:${REPORTING_PORT}/1`, emailApiUrl: `http://127.0.0.1:${EMAIL_PORT}`, assistantApiUrl: assistantMock.url });
+  stack = await startLocalAuthStack({ appPort: 4391, issuerPort: 4491, quiet: true, cronSecret: CRON_SECRET, sentryDsn: `http://testkey@127.0.0.1:${REPORTING_PORT}/1`, emailApiUrl: `http://127.0.0.1:${EMAIL_PORT}`, assistantApiUrl: assistantMock.url, voice: true });
 }, { timeout: 180_000 });
 after(async () => {
   await stack?.stop();
@@ -1233,6 +1233,73 @@ test("a visitor who leaves a name and phone becomes an open request that any mem
   assert.match((await browser.get(`/org/${organizationId}/conversations/`)).body, /Zahtev rešen/);
 });
 
+test("a voice test call: an owner gets a one-room token, the worker opens the session once with its secret, and the finished call is stored", async () => {
+  const { browser, organizationId } = await assistantFirm("milan-poziv@example.test", "Salon Milan");
+  const page = await browser.get(`/org/${organizationId}/assistant/call/`);
+  assert.equal(page.response.status, 200);
+  assert.match(page.body, /Započni probni poziv/);
+  assert.match(page.response.headers.get("permissions-policy") ?? "", /microphone=\(self\)/);
+
+  const startCall = async (who: Browser) => {
+    const actionId = await compiledActionId("startTestCallAction");
+    const response = await fetch(`${stack.appUrl}/org/${organizationId}/assistant/call/`, {
+      method: "POST", redirect: "manual",
+      headers: { origin: stack.appUrl, "next-action": actionId, "content-type": "text/plain;charset=UTF-8", accept: "text/x-component", cookie: [...who.cookies].map(([name, value]) => `${name}=${value}`).join("; ") },
+      body: JSON.stringify([organizationId]),
+    });
+    return response.text();
+  };
+  const started = await startCall(browser);
+  assert.match(started, /"status":"ok"/);
+  assert.match(started, /"serverUrl":"ws:\/\/127\.0\.0\.1:7880"/);
+  const token = started.match(/"token":"([^"]+)"/)![1];
+  const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+  const sessionId = String(claims.video.room).replace("test-call-", "");
+  assert.match(sessionId, /^[0-9a-f-]{36}$/);
+  assert.equal(claims.roomConfig.agents[0].agentName, "aisistent-voice");
+
+  // A member cannot start one.
+  const member = new Browser();
+  await member.get("/auth/login?login_hint=clan-poziv@example.test");
+  await stack.db.admin.query("INSERT INTO app.memberships (organization_id, user_id, role) VALUES ($1, $2, 'member')", [organizationId, await userIdFor("mock|clan-poziv")]);
+  await member.get(`/org/${organizationId}/assistant/call/`);
+  assert.match(await startCall(member), /vlasniku i administratorima/);
+
+  const worker = (path: string, body: unknown, secret: string | null = TEST_VOICE.agentSecret) => fetch(`${stack.appUrl}/api/voice/${path}/`, {
+    method: "POST", headers: { "content-type": "application/json", ...(secret ? { authorization: `Bearer ${secret}` } : {}) }, body: JSON.stringify(body),
+  });
+  assert.equal((await worker("session", { sessionId }, null)).status, 401);
+  assert.equal((await worker("session", { sessionId }, "wrong-secret-0123456789abcdef0123456789")).status, 401);
+  const opened = await worker("session", { sessionId });
+  assert.equal(opened.status, 200);
+  const settings = await opened.json() as { greeting: string; instructions: string; maxSeconds: number; model: string };
+  assert.equal(settings.greeting, "Dobar dan, Salon Milan, ovde Mila, AI asistent.");
+  assert.ok(settings.instructions.includes("on the phone") && settings.instructions.includes("Q: Da li imate parking?"));
+  assert.deepEqual([settings.maxSeconds, settings.model], [300, "claude-haiku-5-5"]);
+  assert.equal((await worker("session", { sessionId })).status, 404, "a session opens once");
+
+  assistantMock.respond((incoming) => (incoming.body.output_config as { format?: unknown } | undefined)?.format
+    ? { text: JSON.stringify({ request: { kind: "callback", name: "Petar", phone: "065 444 3333", details: "Želi da ga pozovu.", preferred_time: null } }) }
+    : { text: "?" });
+  const finished = await worker("finish", {
+    sessionId,
+    messages: [{ speaker: "assistant", body: settings.greeting }, { speaker: "customer", body: "Pozovite me, Petar, 065 444 3333." }, { speaker: "assistant", body: "U redu, tim će vas pozvati." }],
+    usage: { inputTokens: 4000, outputTokens: 150, sttSeconds: 40, ttsCharacters: 300 },
+  });
+  assert.equal(finished.status, 200);
+  const { conversationId } = await finished.json() as { conversationId: string };
+  assert.equal((await worker("finish", { sessionId, messages: [], usage: { inputTokens: 0, outputTokens: 0, sttSeconds: 0, ttsCharacters: 0 } })).status, 404, "finished once");
+  let request: { customer_name: string } | undefined;
+  for (let attempt = 0; attempt < 50 && !request; attempt++) {
+    request = (await stack.db.admin.query("SELECT customer_name FROM app.customer_requests WHERE conversation_id = $1", [conversationId])).rows[0];
+    if (!request) await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  assistantMock.respond(null);
+  assert.equal(request?.customer_name, "Petar");
+  const conversations = (await browser.get(`/org/${organizationId}/conversations/`)).body;
+  assert.match(conversations, /Probni poziv/);
+});
+
 // Keep last: it also checks what every earlier test caused to be reported.
 test("failures reach error reporting without anything about the person or the request", async () => {
   const owner = new Browser();
@@ -1240,7 +1307,7 @@ test("failures reach error reporting without anything about the person or the re
   const organizationId = await createOrganization(stack.db.appPool, await userIdFor(DEFAULT_MOCK_USER.sub), "Tajna Firma Reporting");
 
   const page = await owner.get("/");
-  assert.ok(page.response.headers.get("content-security-policy")?.includes(`connect-src 'self' http://127.0.0.1:${REPORTING_PORT};`));
+  assert.ok(page.response.headers.get("content-security-policy")?.includes(`connect-src 'self' http://127.0.0.1:${REPORTING_PORT} ws://127.0.0.1:7880 http://127.0.0.1:7880;`), "error reporting and the voice test call's LiveKit project");
 
   // A failure the app handles itself: logged and answered with a redirect.
   const failedSignIn = await owner.get("/auth/callback?code=canary-code&state=canary-state");

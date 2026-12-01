@@ -10,8 +10,9 @@ import { recordAudit } from "./repositories.ts";
 /**
  * `test`: a conversation an owner or admin had with the assistant in the workspace (migration 0009).
  * `web`: a visitor's conversation in the chat on the firm's website (migration 0010).
+ * `test_call`: an owner's or admin's voice test call from the browser (migration 0013).
  */
-export type ConversationChannel = "call" | "message" | "test" | "web";
+export type ConversationChannel = "call" | "message" | "test" | "web" | "test_call";
 export type ConversationOutcome = "booked" | "answered" | "handoff" | "unanswered";
 export type ConversationSpeaker = "assistant" | "customer" | "team";
 

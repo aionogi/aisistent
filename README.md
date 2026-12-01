@@ -52,6 +52,7 @@ Encrypted backup tooling and a separate freshness watchdog are ready for a trust
 | `demo/app/(platform)/` | Signed-in area: account page and organization workspaces (`/org/<id>/`) |
 | `demo/lib/db/`, `demo/lib/auth/` | PostgreSQL tenancy and sign-in (provider-specific code is listed in `docs/architecture/m3-platform-options.md`) |
 | `demo/lib/operations/`, `demo/scripts/operations/` | Request limits, safe operational logs and bounded cleanup |
+| `voice/` | The voice worker for test calls (LiveKit Agents, separate Node.js program; `voice/README.md`) |
 | [docs/operations/RUNBOOK.md](docs/operations/RUNBOOK.md) | Configuration, cleanup scheduling, logs, backup/restore and incident procedures |
 | [PRODUCT.md](PRODUCT.md) | Confirmed requirements and current scope |
 | [docs/MILESTONES.md](docs/MILESTONES.md) | Delivery checkpoints, dependencies, and acceptance criteria |

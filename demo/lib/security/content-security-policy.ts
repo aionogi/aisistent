@@ -12,7 +12,9 @@
  * site itself (the firm's preview page) and the websites the firm listed may
  * frame it. Null, for every other page, refuses framing.
  */
-export function contentSecurityPolicy(nonce: string, development: boolean, reportingOrigin?: string | null, frameAncestors?: readonly string[] | null): string {
+export function contentSecurityPolicy(nonce: string, development: boolean, reportingOrigin?: string | null, frameAncestors?: readonly string[] | null, connectOrigins: readonly string[] = []): string {
+  // The voice test call's LiveKit project (lib/voice/config.ts); exact origins only.
+  const connect = connectOrigins.filter((origin) => /^(?:wss|https|ws|http):\/\/[a-z0-9.-]{1,253}(?::\d{1,5})?$/.test(origin));
   // Only exact https origins (normalized by lib/site-chat/policy.ts and checked again in the database) reach the header.
   const ancestors = (frameAncestors ?? []).filter((origin) => /^https:\/\/[a-z0-9.-]{1,253}$/.test(origin));
   return [
@@ -21,7 +23,7 @@ export function contentSecurityPolicy(nonce: string, development: boolean, repor
     development ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    `connect-src 'self'${reportingOrigin ? ` ${reportingOrigin}` : ""}`,
+    ["connect-src 'self'", ...(reportingOrigin ? [reportingOrigin] : []), ...connect].join(" "),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
