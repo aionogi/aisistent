@@ -1,8 +1,17 @@
 # Development handoff
 
-Updated: 2026-11-26.
+Updated: 2026-12-01.
 
 ## Current objective
+
+**Checkpoint — M4 telephony step 1, voice test call from the browser (2026-12-01):** the user approved the telephony plan and chose to start with a test call from the browser, which needs no company and no number (the clients will be firms in Serbia; there is no company yet). Built locally and tested; **off until the user creates the accounts**, applies migration 0013 and starts the worker.
+- **What it does:** "Asistent" → "Probni poziv" (`/org/<id>/assistant/call/`, owners and admins with MFA). The owner talks; the assistant greets with an AI disclosure and answers in Serbian from the firm's settings and knowledge, in short spoken sentences (`buildInstructions(…, "test-call")`, `SPOKEN_STYLE`). The call appears under "Razgovori" as "Probni poziv"; a name and phone number make a request for the team. No audio is recorded.
+- **App code:** migration `0013_voice_test_call.sql` (channel `test_call`, `app.voice_sessions`, `start_voice_session`, `open_voice_session`, `finish_voice_session`, `record_voice_usage`, `voice_session_transcript`, `record_voice_request`); `lib/db/voice.ts`; `lib/voice/` (configuration, LiveKit token with agent dispatch, greeting and report checks, worker secret, cost estimate); the page and `startTestCallAction`; worker endpoints `app/api/voice/session/` and `app/api/voice/finish/`; `AssistantCallView` with `livekit-client`; CSP `connect-src` for the LiveKit project and `Permissions-Policy: microphone=(self)`.
+- **Voice worker:** a separate Node.js program in `voice/` (LiveKit Agents 1.10.0): Soniox or Deepgram speech-to-text with Serbian only, the Anthropic plugin with the site's model, Azure text-to-speech written here (`lib/azure-tts.ts`, REST, `sr-Latn-RS-SophieNeural`), turn ends from the speech-to-text endpointing, `record: false`, a goodbye 10 seconds before the 5-minute limit, a report to the site at the end and room deletion so the browser hangs up too. `npm run check` verifies the settings without printing values. Dependencies are pinned and were at least two weeks old (`npm install --before=2026-11-16`).
+- **Browser behavior:** the call ends when the assistant leaves; if no assistant joins within 20 seconds, or it never spoke, the page says "Asistent se nije javio…".
+- **User's next steps** (runbook "Voice test call (LiveKit)"): create LiveKit Cloud (free Build plan), Soniox (pay as you go) and Azure Speech (EU region) accounts; after the merge, `npm run migrate:supabase` for 0013 (and 0012 if not yet applied); set the five Vercel variables and redeploy; fill `voice/.env.local`, then `npm.cmd ci`, `npm.cmd run check`, `npm.cmd start` in `voice/`; make a test call and report speed and understanding.
+- **Not verified:** a real call through LiveKit Cloud, Soniox, Azure and Claude (no accounts here). Risk R25 records where voice data goes.
+- **Next steps after a good test:** step 2, a real +381 number through SIP (needs a company and a number provider); hosting the worker on a server instead of the user's computer.
 
 **Live (2026-11-30):** PR [aionogi/aisistent#8](https://github.com/aionogi/aisistent/pull/8) (requests for the team) is merged; CI passed 296 unit/database, 35 HTTP and 11 recovery tests. The user must apply migration 0012 with `npm run migrate:supabase`.
 
@@ -358,6 +367,17 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Voice test call (2026-12-01)
+
+- **App, unit `tests/unit/voice.test.ts` (5 tests):** voice stays off unless every setting is present and well formed; the call token admits one person to one room for ten minutes and dispatches the worker; a call always opens by saying an AI answers, and its instructions are for speech; the worker's report is checked before anything is stored; the cost estimate and the LiveKit origins for the CSP.
+- **App, database `tests/db/voice.test.ts` (5 tests):** an editor starts a call and the worker opens it once and gets the firm's data; an expired session cannot be opened; finishing stores a "Probni poziv" conversation once, and an unopened or old session refuses; usage counts toward the daily total and a finished call records a request; the runtime cannot read or change sessions directly.
+- **App, HTTP (1 new test):** an owner gets a one-room token; the worker opens the session once with its secret (a wrong secret is refused); the finished call is stored. The CSP assertion includes the LiveKit origins.
+- **Worker (`voice/`, 17 tests):** settings and their messages (names only); the site client (secret, no redirects, retries on failures but not on refusals); transcript bounds and usage totals; Azure SSML escaping, the request and PCM frames, and a refusal without the response body. `npm run typecheck` passes; `npm audit --omit=dev` reports 7 moderate findings and no high ones (see `docs/ci/README.md`).
+- **Worker against a local LiveKit server** (LiveKit 1.12.0 in dev mode; 1.9.1 and 1.11.0 rejected the dispatch fields that `livekit-server-sdk` 2.20 sends, which LiveKit Cloud is expected to accept): with a stand-in site, the worker was dispatched to `test-call-<uuid>`, opened the call, started the session, and on the caller's exit or a provider failure reported the transcript and usage and deleted the room, so the caller was disconnected (reason "room deleted").
+- **Browser, end to end** (Chromium with a fake microphone; the signed-in local stack with voice on; local LiveKit; the worker with fake provider keys): "Probni poziv" → "Započni probni poziv" → "Povezujem…" → "Čekam da se Lena javi…" → "Slušam" (the worker joined), then, after the speech providers failed, "Poziv je završen." with "Asistent se nije javio…". The app logged `startTestCallAction`, `POST /api/voice/session/` 200 and `POST /api/voice/finish/` 200; no console errors (no CSP violation).
+- **Validation:** `npm run typecheck`; `npm test` 306/306; `npm run test:e2e` 36/36; `npm run build`. Not run here: `npm run test:recovery` (CI runs it).
+- **Not verified:** speech recognition, speech and the model's spoken replies, because Soniox, Deepgram, Azure and Anthropic cannot be reached from here and no accounts exist; real latency and Serbian understanding; LiveKit Cloud itself.
 
 ### Requests for the team (2026-11-30)
 
@@ -1027,8 +1047,9 @@ The Vercel project exists and runs the demo without a database (user, 2026-10-28
    - Optional: Back-Channel Logout URI `https://<vercel-host>/auth/backchannel-logout`.
    - For local tests with `npm run dev:auth0`, also add `http://127.0.0.1:4320/auth/callback` (callback) and `http://127.0.0.1:4320/` (logout).
    - Enter the Auth0 values in Vercel as listed in the runbook. Never paste these values into chat or commits.
-4. **Later:** Cloudflare DNS for the domain, and the domain's records for Lettermint (runbook, "Invitation email (Lettermint)"). Private storage (Supabase Storage or R2) only when uploads start.
-5. Before launch and real customer data, not earlier: have a lawyer confirm once whether the providers' data processing agreements are enough or Serbian Commissioner SCCs are also needed, and keep copies.
+4. **Voice test call (optional, for testing):** LiveKit Cloud (free Build plan), Soniox (pay as you go) or Deepgram, and Azure Speech in an EU region; steps in the runbook, "Voice test call (LiveKit)". The worker runs on the user's computer from `voice/`.
+5. **Later:** Cloudflare DNS for the domain, and the domain's records for Lettermint (runbook, "Invitation email (Lettermint)"). Private storage (Supabase Storage or R2) only when uploads start.
+6. Before launch and real customer data, not earlier: have a lawyer confirm once whether the providers' data processing agreements are enough or Serbian Commissioner SCCs are also needed, and keep copies.
 
 ## Next agent's first steps
 

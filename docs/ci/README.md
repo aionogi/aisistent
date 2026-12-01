@@ -16,7 +16,9 @@ To activate it, a maintainer adds the file in GitHub's web editor, which needs n
 2. Open `https://github.com/aionogi/aisistent/new/main?filename=.github/workflows/demo-checks.yml`, paste, and choose **Commit changes**, then **Commit directly to the `main` branch**.
 3. The **Actions** tab shows the first run. Before the agent's next push, `git pull` brings the file into local checkouts.
 
-Keep the template and the active file identical. After a change to the template, copy it to the active file the same way.
+Keep the template and the active file identical.
+
+`voice-checks.yml.example` checks the voice worker (`voice/`): locked install, type check, unit tests and `npm audit --omit=dev --audit-level=high`, on Node.js 24, for changes to `voice/**`. It needs no secrets. To activate it, add it the same way as `.github/workflows/voice-checks.yml`. On 2026-12-01 the audit reported 7 moderate findings, all from `minimatch` through `glob` in `@livekit/throws-transformer`. The worker imports only that package's `ThrowsPromise` at runtime; `glob` is used only by its command-line tool, so the finding is not reachable. Revisit when LiveKit updates the package. After a change to the template, copy it to the active file the same way.
 
 Checks on 2026-11-02: the pinned `actions/checkout` and `actions/setup-node` commits are the current `v6` tags (v7 is out; upgrade deliberately). The lockfile carries the Linux packages for `embedded-postgres`, Next.js SWC and sharp. Locally on Windows, every step's command passed: typecheck, 178/178, recovery 6/6 with PostgreSQL 17 clients, HTTP 26/26, build, audit with 0 vulnerabilities. The suites have never run on Linux, so the first GitHub run may surface platform differences.
 

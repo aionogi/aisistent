@@ -15,6 +15,10 @@ import call from "../call.module.css";
 type Phase = "idle" | "connecting" | "waiting" | "live" | "ended";
 type Speaker = "assistant" | "you" | null;
 
+/** How long to wait for the assistant to join before giving up. */
+const JOIN_TIMEOUT_MS = 20_000;
+const NO_ANSWER = "Asistent se nije javio. Glasovni server možda nije pokrenut ili podešen. Pokušajte ponovo za minut.";
+
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 /**
@@ -34,6 +38,9 @@ export default function AssistantCallView({ enabled, start }: { enabled: boolean
   const roomRef = useRef<Room | null>(null);
   const audioRef = useRef<HTMLDivElement>(null);
   const limitRef = useRef(300);
+  // Whether the assistant was heard, and whether the caller hung up, to explain a call that ends unanswered.
+  const spokeRef = useRef(false);
+  const hungUpRef = useRef(false);
   const assistantName = draft.assistant.name.trim() || "Asistent";
   const canCall = enabled && !readOnly;
 
@@ -67,6 +74,8 @@ export default function AssistantCallView({ enabled, start }: { enabled: boolean
       return;
     }
     limitRef.current = result.maxSeconds;
+    spokeRef.current = false;
+    hungUpRef.current = false;
     const room = new Room();
     roomRef.current = room;
     room.on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
@@ -79,11 +88,19 @@ export default function AssistantCallView({ enabled, start }: { enabled: boolean
       track.detach().forEach((element) => element.remove());
     });
     room.on(RoomEvent.ActiveSpeakersChanged, (speakers: Participant[]) => {
-      if (speakers.some((participant) => !participant.isLocal)) setSpeaker("assistant");
+      if (speakers.some((participant) => !participant.isLocal)) {
+        spokeRef.current = true;
+        setSpeaker("assistant");
+      }
       else if (speakers.some((participant) => participant.isLocal)) setSpeaker("you");
       else setSpeaker(null);
     });
+    room.on(RoomEvent.ParticipantDisconnected, () => {
+      // The assistant left (time limit or a failure): end the call here too.
+      if (room.remoteParticipants.size === 0) void room.disconnect();
+    });
     room.on(RoomEvent.Disconnected, () => {
+      if (!spokeRef.current && !hungUpRef.current) setError(NO_ANSWER);
       setPhase("ended");
       setSpeaker(null);
       roomRef.current = null;
@@ -92,12 +109,20 @@ export default function AssistantCallView({ enabled, start }: { enabled: boolean
       await room.connect(result.serverUrl, result.token);
       await room.localParticipant.setMicrophoneEnabled(true);
       setPhase((current) => (current === "connecting" ? "waiting" : current));
+      window.setTimeout(() => {
+        if (roomRef.current === room && room.remoteParticipants.size === 0) void room.disconnect();
+      }, JOIN_TIMEOUT_MS);
     } catch (cause) {
       await room.disconnect();
       const denied = cause instanceof Error && /permission|notallowed/i.test(`${cause.name} ${cause.message}`);
       setError(denied ? "Browser nije dozvolio mikrofon. Dozvolite mikrofon za ovu stranicu i pokušajte ponovo." : "Povezivanje nije uspelo. Pokušajte ponovo.");
       setPhase("idle");
     }
+  }
+
+  function hangUp() {
+    hungUpRef.current = true;
+    void roomRef.current?.disconnect();
   }
 
   async function toggleMute() {
@@ -152,7 +177,7 @@ export default function AssistantCallView({ enabled, start }: { enabled: boolean
                 <button type="button" className={styles.secondaryAction} onClick={toggleMute} disabled={phase === "connecting"} aria-pressed={muted}>
                   {muted ? <MicOff size={16} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}{muted ? "Uključi mikrofon" : "Isključi mikrofon"}
                 </button>
-                <button type="button" className={call.endButton} onClick={() => void roomRef.current?.disconnect()} disabled={phase === "connecting"}>
+                <button type="button" className={call.endButton} onClick={hangUp} disabled={phase === "connecting"}>
                   <PhoneOff size={18} aria-hidden="true" />Završi poziv
                 </button>
               </>
