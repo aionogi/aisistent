@@ -14,7 +14,7 @@ Updated: 2026-12-07.
   - password strength: Auth0's policy, to be confirmed.
 - **Gaps found:**
   - blocking: no privacy policy, terms or data processing agreement (new risk R26, lawyer);
-  - for public launch: no social preview image, favicon set, sitemap or robots file (the site is `noindex` on purpose), and no analytics;
+  - for public launch: no social preview image, sitemap or robots file (the site is `noindex` on purpose), and no analytics;
   - performance: the content jumps when the workspace and onboarding load (CLS about 0.2).
 - **Design proposals are not applied.** The user asked to hear them first. Seven proposals are listed in [launch-readiness.md](launch-readiness.md#design-proposals-not-approved-nothing-changed), and nothing changes until the user chooses.
 - **User's next steps:**
@@ -385,6 +385,23 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Favicons and the channel card's name (2026-12-07)
+
+After the review, the agent made two fixes that change no design:
+
+- **Icons.** `app/favicon.ico` (16, 32 and 48 px) and `app/apple-icon.png` (180×180, square). Both were rendered from `app/icon.svg` with Chromium. `proxy.ts` skips them like `icon.svg`.
+- **Link name.** The home page's "Telefonski asistent" link lost its `aria-label`. Its name is now its visible text.
+
+Checks:
+
+- `npm run typecheck`;
+- `npm test`: 306/306;
+- `npm run test:e2e`: 36/36;
+- `npm run build`;
+- on the built site, `/favicon.ico` and `/apple-icon.png` answered 200, and the page head links all three icons;
+- Lighthouse accessibility and best practices on the home page: 100 and 100, with the label check passing;
+- Playwright names the link "Telefonski asistent Isprobajte simulaciju".
 
 ### Launch-readiness review (2026-12-07)
 

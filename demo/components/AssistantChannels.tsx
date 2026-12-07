@@ -38,7 +38,8 @@ export default function AssistantChannels() {
           return (
             <li key={id}>
               {href
-                ? <a href={href} className={styles.card} aria-label={`${label}: isprobajte simulaciju razgovora`}>{content}</a>
+                // The visible text is the link's name, so voice control users can say what they see.
+                ? <a href={href} className={styles.card}>{content}</a>
                 : <div className={`${styles.card} ${styles.planned}`}>{content}</div>}
             </li>
           );
