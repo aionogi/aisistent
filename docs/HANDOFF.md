@@ -386,6 +386,29 @@ Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILES
 
 ## Verification record
 
+### Dependency audit on PR aionogi/aisistent#10 (2026-12-07)
+
+**Why CI failed.** All tests and the build passed; only the `npm audit --omit=dev --audit-level=high` step failed. New advisories covered the `glob` 14.0.3 and `minimatch` 11.0.3 that the October override kept inside `@sentry/bundler-plugins`, Sentry's build helper, which the app does not run (`withSentryConfig` is not used):
+- `minimatch`: high;
+- `glob`: moderate.
+
+**Fix.** The override now pins three packages, still only inside that package:
+- `glob` 14.0.6 (2026-11-12);
+- `minimatch` 11.0.9 (2026-11-16);
+- `brace-expansion` 5.0.13 (2026-11-11).
+
+Newer releases were skipped because they are under two weeks old.
+
+**Audit result.** Before: 1 high and 4 moderate findings. After: 0 high, 0 moderate and 5 low. All five low findings come from one `minimatch` advisory (GHSA-3924-r96c-gp9w), fixed in 11.0.10 (2026-11-30).
+
+**Next.** After 2026-12-14, raise the `minimatch` pin to 11.0.10 and check that `npm audit` shows 0 findings. Moving `@sentry/nextjs` to 11.23.0 would also clear them, but it needs a real Sentry payload read first (see the Sentry record).
+
+**Checks:**
+- `npm run typecheck`;
+- `npm test` 306/306;
+- `npm run build`;
+- `npm ls` shows the three pinned versions.
+
 ### Design changes chosen by the user (2026-12-07)
 
 **What changed:**
