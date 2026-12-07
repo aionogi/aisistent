@@ -128,6 +128,7 @@ Until R23 is resolved it is for test websites only. It advances the knowledge, l
 - [ ] Keep recordings/transcripts private and implement applicable retention/redaction behavior.
 - [ ] Verify prompt-injection boundaries, unauthorized actions, provider failures, and concurrent usage.
 - [ ] Run a controlled pilot before general availability.
+- [ ] Before the pilot's real customers, finish or explicitly accept every item in "Before real customers" in [launch-readiness.md](launch-readiness.md): privacy policy, terms, data processing agreement and Auth0 settings (R26). The public-launch items there (search, sharing, analytics) come before the site is opened to search engines.
 
 ### Website support chat (requested 2026-10-28)
 

@@ -1,8 +1,26 @@
 # Development handoff
 
-Updated: 2026-12-01.
+Updated: 2026-12-07.
 
 ## Current objective
+
+**Where we stopped (2026-12-07):**
+- **Main is current on the user's computer.** PR [aionogi/aisistent#9](https://github.com/aionogi/aisistent/pull/9) (voice test call) is merged. The user pulled `main` and ran `npm run migrate:supabase`, which applied migrations 0012 and 0013 on Supabase.
+- **Voice waits for budget.** The voice accounts (LiveKit Cloud, Soniox, Azure Speech) are not created yet; the user plans to create them in the coming days. Until then the test call stays off, and no real call has been made.
+- **Launch-readiness review (2026-12-07).** At the user's request: [launch-readiness.md](launch-readiness.md) lists each item for real customers and for a public launch, with its status, evidence and owner. It also covers the four security questions:
+  - session tokens in browser storage: none;
+  - admin checks only in the browser: no, the server enforces them;
+  - sign-in without a rate limit: the app limits it, and Auth0's protection is to be confirmed;
+  - password strength: Auth0's policy, to be confirmed.
+- **Gaps found:**
+  - blocking: no privacy policy, terms or data processing agreement (new risk R26, lawyer);
+  - for public launch: no social preview image, favicon set, sitemap or robots file (the site is `noindex` on purpose), and no analytics;
+  - performance: the content jumps when the workspace and onboarding load (CLS about 0.2).
+- **Design proposals are not applied.** The user asked to hear them first. Seven proposals are listed in [launch-readiness.md](launch-readiness.md#design-proposals-not-approved-nothing-changed), and nothing changes until the user chooses.
+- **User's next steps:**
+  - check the Auth0 settings (runbook "Auth0 sign-in protection");
+  - create the voice accounts when the budget allows;
+  - find a lawyer for R23, R25 and R26.
 
 **Checkpoint — M4 telephony step 1, voice test call from the browser (2026-12-01):** the user approved the telephony plan and chose to start with a test call from the browser, which needs no company and no number (the clients will be firms in Serbia; there is no company yet). Built locally and tested; **off until the user creates the accounts**, applies migration 0013 and starts the worker.
 - **What it does:** "Asistent" → "Probni poziv" (`/org/<id>/assistant/call/`, owners and admins with MFA). The owner talks; the assistant greets with an AI disclosure and answers in Serbian from the firm's settings and knowledge, in short spoken sentences (`buildInstructions(…, "test-call")`, `SPOKEN_STYLE`). The call appears under "Razgovori" as "Probni poziv"; a name and phone number make a request for the team. No audio is recorded.
@@ -367,6 +385,32 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Launch-readiness review (2026-12-07)
+
+These checks ran against a local production build (`next start`). The live site and the Figma MCP server cannot be reached from the agent's network, and the "taste" and Emil Kowalski skills are not installed. The impeccable command-line tool (4.10.0, engine `@impeccable/cli-linux-x64`) ran instead.
+
+- **Lighthouse 13.6, mobile, performance / accessibility / best practices / SEO:**
+  - home: 100 / 100 / 100 / 60;
+  - demo workspace: 85 / 100 / 100 / 60;
+  - onboarding: 84 / 100 / 100 / 60.
+  - SEO is low only because of `noindex`. The two lower performance scores come from CLS 0.20 and 0.19: `DraftLoading` is replaced by the page after hydration.
+- **impeccable `detect` on the rendered pages:**
+  - home: 40 findings, mostly text under 12 px in the mockups, with some in real notes and the footer;
+  - workspace: 2 findings;
+  - onboarding: none.
+- **impeccable on the source:** 509 findings, almost all colors, font sizes and radii outside `demo/DESIGN.md`.
+- **Crawl:**
+  - a rendered Playwright crawl of 11 pages found no broken links and no console errors, and every home-page anchor has its target;
+  - an iPhone 13 shows no horizontal overflow;
+  - `/favicon.ico`, `/apple-icon.png`, `/robots.txt` and `/sitemap.xml` return 404, and there are no Open Graph tags.
+- **Code review of the four security questions:**
+  - no `localStorage` anywhere;
+  - the Auth0 session cookie is `HttpOnly`;
+  - the client access-token endpoint is off;
+  - roles are enforced in the database functions, with end-to-end refusal tests;
+  - `/auth/login` is limited to 30 a minute per address.
+- No code changed. The documents changed: `docs/launch-readiness.md`, runbook "Auth0 sign-in protection", R4 marked resolved and R26 added in `docs/security/m3-evidence.md`, and M4 in `docs/MILESTONES.md`.
 
 ### Voice test call (2026-12-01)
 
