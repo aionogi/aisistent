@@ -12,8 +12,8 @@
 .end { height: 1px; }
 
 .form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
-.form textarea { width: 100%; min-height: 48px; max-height: 160px; padding: 11px 12px; border: 1px solid #cfd8ea; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
-.form textarea:focus-visible { outline: 3px solid #93b5ff; outline-offset: 1px; border-color: var(--blue); }
+.form textarea { width: 100%; min-height: 48px; max-height: 160px; padding: 11px 12px; border: 1px solid var(--border-input); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+.form textarea:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 1px; border-color: var(--blue); }
 .form button { min-height: 48px; }
 
 .hint { margin: 0; font-size: 12px; line-height: 1.6; color: var(--secondary-text); }

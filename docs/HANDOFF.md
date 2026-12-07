@@ -16,7 +16,7 @@ Updated: 2026-12-07.
   - blocking: no privacy policy, terms or data processing agreement (new risk R26, lawyer);
   - for public launch: no social preview image, sitemap or robots file (the site is `noindex` on purpose), and no analytics;
   - performance: the content jumps when the workspace and onboarding load (CLS about 0.2).
-- **Design proposals are not applied.** The user asked to hear them first. Seven proposals are listed in [launch-readiness.md](launch-readiness.md#design-proposals-not-approved-nothing-changed), and nothing changes until the user chooses.
+- **Design changes (2026-12-07).** After hearing the proposals, the user chose 1–5 and 7, and they are applied (see "Design changes chosen by the user" below). Proposal 6 waits for the legal texts.
 - **User's next steps:**
   - check the Auth0 settings (runbook "Auth0 sign-in protection");
   - create the voice accounts when the budget allows;
@@ -385,6 +385,40 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Design changes chosen by the user (2026-12-07)
+
+**What changed:**
+
+- **One main action.** The landing page says "Isprobajte demo" in the header, the hero and the closing section. The other links are text links:
+  - "Podesite svog asistenta" and "Otvorite demo radni prostor" under the dashboard;
+  - the channels section lost its dark "Započnite podešavanje" and "Pogledajte demo" buttons.
+
+  On screens up to 400 px the header button drops its arrow, and up to 370 px it hides (the hero button is just below).
+- **No jump while loading:**
+  - the phone header row of the workspace no longer stretches while the page is short (`grid-template-rows: auto 1fr`);
+  - the demo shows a grey placeholder for the setup card until the tab's draft is read;
+  - the onboarding stepper always has its "Korak N od 5" line on phones.
+- **Larger text.** Landing notes, captions, FAQ and footer went from 10–11 px to 12–15 px. The simulation transcript is 14 px. The illustrations have no text under 10 px. Workspace tab labels on phones are 12 px.
+- **"Pomoć" on phones** is a 52 px round icon button; screen readers still hear "Pomoć".
+- **Fewer template patterns:**
+  - the step numbers 01–03 are gone;
+  - the orb's inner ring has a neutral shadow instead of a colored glow;
+  - the overview's setup panel has its icon beside the heading and a divided list instead of a box inside the panel;
+  - paragraphs use `text-wrap: pretty`, and FAQ answers are at most 68 characters wide.
+- **Named border colors.** Seven recurring values are now CSS variables (`--focus-ring`, `--border-control`, `--border-selected`, `--border-field`, `--border-input`, `--pending-border`, `--hover-surface`), used everywhere and listed in `DESIGN.md`.
+
+**Checks:**
+
+- `npm run typecheck`, `npm test` 306/306, `npm run test:e2e` 36/36, `npm run build`.
+- Lighthouse, mobile: home 99/100/100/60, workspace 92/100/100/60 (was 85), onboarding 91/100/100/60 (was 84); CLS 0.025 on each.
+- A layout-shift trace with a 4× slower CPU and a slow network: workspace 0.204 → 0.025, onboarding 0.193 → 0.025.
+- impeccable: home 40 → 16 findings, all inside illustrations; workspace 2 → 0; source advisories 509 → 435.
+- No horizontal overflow at 320, 360, 390, 412 and 768 px.
+- The onboarding start still redirects to the first step, with no console errors.
+- Screenshots on desktop and an iPhone 13 were reviewed.
+
+**Not run:** `npm run test:recovery` (no database change), and the live site (not reachable from here).
 
 ### Favicons and the channel card's name (2026-12-07)
 

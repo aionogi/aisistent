@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowRight, Bot, Mail, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 import styles from "./AssistantChannels.module.css";
 
@@ -13,16 +12,11 @@ const channels: Channel[] = [
   { id: "chat", label: "Chatbot za sajt", icon: Bot, tone: "chat" },
 ];
 
-/** Calls to action and the assistant's channels, between the workflow steps and the conversation demo. */
+/** The assistant's channels, between the workflow steps and the conversation demo. The page's one main action, "Isprobajte demo", lives in the header, the hero and the closing section. */
 export default function AssistantChannels() {
   return (
     <section className={styles.section} aria-labelledby="channels-title">
       <h2 id="channels-title" className="visually-hidden">Načini na koje aisistent pomaže</h2>
-      <div className={styles.actions}>
-        <Link href="/onboarding/" className={styles.primary}>Započnite podešavanje <ArrowRight size={17} aria-hidden="true" /></Link>
-        <a href="#demo" className={styles.secondary}>Pogledajte demo</a>
-      </div>
-
       <ul className={styles.channels}>
         {channels.map(({ id, label, icon: Icon, tone, href }) => {
           const content = (

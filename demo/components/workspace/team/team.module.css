@@ -17,11 +17,11 @@
 .controls { display: flex; align-items: center; gap: 6px; }
 .roleChip { padding: 4px 8px; border-radius: 5px; background: var(--surface); color: var(--secondary-text); font-size: 12px; font-weight: 700; white-space: nowrap; }
 
-.select { min-height: 40px; padding: 8px 10px; border: 1px solid #d7deeb; border-radius: 6px; background: #fff; color: var(--ink); font-size: 13px; }
-.select:focus-visible { outline: 3px solid #93b5ff; outline-offset: 1px; border-color: var(--blue); }
+.select { min-height: 40px; padding: 8px 10px; border: 1px solid var(--border-field); border-radius: 6px; background: #fff; color: var(--ink); font-size: 13px; }
+.select:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 1px; border-color: var(--blue); }
 .iconButton { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted); }
 .iconButton:hover:not(:disabled) { background: var(--danger-surface); color: var(--danger); }
-.textButton { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 10px; border: 1px solid #d5def0; border-radius: 6px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.textButton { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 10px; border: 1px solid var(--border-control); border-radius: 6px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .textButton:hover:not(:disabled) { border-color: #e3b7b2; color: var(--danger); }
 
 .inviteForm { display: grid; grid-template-columns: minmax(0, 1fr) 200px auto; gap: 12px; align-items: start; }

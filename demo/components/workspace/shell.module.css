@@ -29,27 +29,29 @@
 .organizationPanel ul { display: grid; gap: 2px; margin: 0 0 4px; padding: 0 0 6px; list-style: none; border-bottom: 1px solid var(--line); }
 .menuLabel { margin: 4px 8px 2px; font-size: 12px; font-weight: 700; color: var(--secondary-text); }
 .organizationPanel a { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 8px 10px; border-radius: 7px; color: var(--ink); font-size: 13px; font-weight: 650; }
-.organizationPanel a:hover { background: #edf1f8; }
+.organizationPanel a:hover { background: var(--hover-surface); }
 .organizationPanel li a { justify-content: space-between; }
 .organizationPanel li a span { min-width: 0; overflow-wrap: anywhere; }
 .organizationPanel .currentOrganization, .organizationPanel .currentOrganization:hover { background: #eaf0ff; color: var(--blue); }
 
 .navigation { display: grid; gap: 4px; }
 .navigation a { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 10px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; font-weight: 650; transition: background .15s, color .15s; }
-.navigation a:hover { background: #edf1f8; color: var(--ink); }
+.navigation a:hover { background: var(--hover-surface); color: var(--ink); }
 .navigation .activeLink, .navigation .activeLink:hover { background: #eaf0ff; color: var(--blue); }
 
-.setupCard { display: grid; gap: 6px; padding: 14px; border: 1px solid #d6e2fb; border-radius: 10px; background: #f3f7ff; transition: border-color .15s; }
+.setupCard { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--border-selected); border-radius: 10px; background: #f3f7ff; transition: border-color .15s; }
 .setupCard:hover { border-color: #a9c0f3; }
 .setupTitle { font-size: 13px; font-weight: 700; }
 .setupMeta { font-size: 12px; color: var(--secondary-text); }
 .setupBar { height: 6px; border-radius: 3px; background: #dbe5fb; overflow: hidden; }
 .setupBar span { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
 .setupAction { font-size: 13px; font-weight: 700; color: var(--blue); }
+.setupPending { border-color: var(--line); background: #f7f9fc; }
+.setupPending .setupTitle { color: var(--secondary-text); }
 
 .sidebarBottom { margin-top: auto; display: grid; gap: 10px; padding: 14px 8px 0; border-top: 1px solid var(--line); }
 .sidebarBottom p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--secondary-text); }
-.resetButton { justify-self: start; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 7px 10px; border: 1px solid #d5def0; border-radius: 7px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; }
+.resetButton { justify-self: start; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 7px 10px; border: 1px solid var(--border-control); border-radius: 7px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; }
 .resetButton:hover { border-color: #e3b7b2; color: var(--danger); }
 
 .content { min-width: 0; display: flex; flex-direction: column; }
@@ -66,19 +68,20 @@
 }
 
 @media (max-width: 860px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
+  /* The header row keeps its own height; only the content row takes the rest of the screen, so a short loading state cannot stretch the header. */
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .sidebar { position: relative; height: auto; overflow: visible; flex-direction: column; gap: 10px; padding: 12px 16px 10px; border-right: 0; border-bottom: 1px solid var(--line); background: rgba(251,252,254,.97); }
   .sidebarTop { padding: 0; }
   .brandLink :global(.brand) { font-size: 21px; }
   .brandLink :global(.brand) svg { width: 25px; height: 25px; margin-right: 5px; }
   .saveCompact { display: inline-flex; }
-  .resetIcon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #d5def0; border-radius: 8px; background: #fff; color: var(--ink); }
+  .resetIcon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border-control); border-radius: 8px; background: #fff; color: var(--ink); }
   .workspaceCard { order: -1; display: none; }
   .organizationMenu summary { gap: 8px; padding: 6px 10px 6px 6px; }
   .organizationMenu .workspaceIcon { flex-basis: 30px; height: 30px; font-size: 14px; }
   .navigation { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
   .navigationWide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .navigation a { flex-direction: column; justify-content: center; gap: 4px; min-height: 52px; padding: 6px 4px; font-size: 11px; text-align: center; line-height: 1.2; }
+  .navigation a { flex-direction: column; justify-content: center; gap: 4px; min-height: 52px; padding: 6px 4px; font-size: 12px; text-align: center; line-height: 1.2; }
   .setupCard { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 10px 12px; }
   .setupTitle { grid-column: 1; }
   .setupMeta { grid-column: 1; }

@@ -21,6 +21,13 @@ colors:
   pending-text: "#84561b"
   danger: "#b42318"
   danger-surface: "#fdf1f0"
+  focus-ring: "#93b5ff"
+  border-control: "#d5def0"
+  border-selected: "#d6e2fb"
+  border-field: "#d7deeb"
+  border-input: "#cfd8ea"
+  pending-border: "#f1dcbd"
+  hover-surface: "#edf1f8"
 typography:
   display:
     fontFamily: '"Manrope Variable", Manrope, sans-serif'
@@ -157,6 +164,7 @@ White and pale blue surfaces give the saturated action color room to stand out.
 - **Blue Gray** (`muted`): supporting copy and quieter controls.
 - **Secondary Text** (`secondary-text`): small workflow, FAQ, footer, timer, and supporting labels. **Speaker Text** (`speaker-text`) is tinted for the pale blue transcript surface; **Success Detail** (`success-detail`) supports the green completion message. These values reflect the final contrast correction.
 - **Divider Gray** (`line`): panel boundaries and separators.
+- **Recurring borders and states** (2026-12-07, CSS variables in `globals.css`): `focus-ring` (the outline of focused fields and buttons in the app screens), `border-control` (outlined buttons), `border-selected` (pale azure cards and panels), `border-field` and `border-input` (fields and chat inputs), `pending-border` (amber notices and chips), `hover-surface` (hovered rows and menu items). Use the variable, not the hex value; a new recurring value gets a name here first.
 - **Cloud** (`surface`): detail panels and the knowledge form.
 - **White** (`white`): the page, navigation, fields, and primary panel surfaces.
 
@@ -177,7 +185,7 @@ The rounded letterforms keep the interface conversational. Headings use tight sp
 - **Body:** the shared prose baseline. The hero uses a larger introduction (16px, line height 1.8) within a readable width (430px).
 - **Control:** the shared landing action. Scenario and playback controls use a slightly lighter weight (600).
 
-Small illustration annotations and dashboard microcopy exist in the source, but are not a recommended general text scale for future application screens.
+Text sizes (2026-12-07): landing text people read is at least 13 px (notes, captions, footer) and 14–15 px for paragraphs. The conversation simulation's transcript uses 14 px messages with 12 px names and notes. Illustrations (the hero cards, step pictures, the dashboard miniature) may go down to 10 px, never below. App screens use 12 px as their smallest size (tab labels on phones, hints). Paragraphs use `text-wrap: pretty`, so a last word is not left alone on a line, and FAQ answers are at most 68 characters wide.
 
 ## Layout
 
@@ -197,6 +205,7 @@ Most functional surfaces use pale fills and thin borders. The hero adds transluc
 - **Hero call card** (`0 22px 58px -17px #1d4b962b`): the principal floating conversation example.
 - **Appointment chip** (`0 12px 38px #254c7b14`): the smaller outcome card.
 - **Phone ring** (`0 0 0 10px #e8eeff`): a tonal ring around the simulator phone icon; playback adds another pale ring.
+- **Orb ring** (`0 4px 14px #0a143c1f`): the neutral shadow of the orb's inner ring. Coloured glows (a blurred halo in a hue) are not used (2026-12-07).
 
 **The Illustration Carries Depth Rule.** Preserve the hero's soft dimensional artwork and the working panels' quieter borders and tonal separation.
 
@@ -210,7 +219,9 @@ The blue voice orb is CSS artwork: a circular gradient body, a tilted internal r
 
 ### Buttons
 
-Azure buttons carry the principal action; a white variant appears on the azure closing section. The shared control has a minimum height (44px), while the large action increases it (54px). The header action uses a pill radius. Hover shifts shared buttons upward (2px) and changes their fill; global keyboard focus uses a blue outline (3px) with separation (5px).
+Azure buttons carry the principal action; a white variant appears on the azure closing section.
+
+**One Main Action Rule (2026-12-07).** The landing page has one main action, "Isprobajte demo" (to the conversation simulation), with the same words in the header, the hero and the closing section: azure there, white on the azure closing section. Every other link is a text link with an arrow. Links that lead into the product ("Podesite svog asistenta", to onboarding) are azure text links. On screens up to 400 px the header button drops its arrow, and up to 370 px it hides, because the hero shows the same button just below. When public sign-up exists, the main action becomes sign-up everywhere at once. The shared control has a minimum height (44px), while the large action increases it (54px). The header action uses a pill radius. Hover shifts shared buttons upward (2px) and changes their fill; global keyboard focus uses a blue outline (3px) with separation (5px).
 
 The simulator's full-width playback button has its own minimum height (48px), smaller upward hover movement (1px), and a pressed state that returns to its starting position. Its label and icon reflect play, pause, resume, or replay.
 
@@ -240,7 +251,7 @@ The application disables animations and transitions under `prefers-reduced-motio
 
 The onboarding (`/onboarding/`) and workspace (`/workspace/`) reuse the landing palette and Manrope, but at working density: 14px base text, 13px labels, and 24–30px page titles instead of the landing display scale. Global `h2` sizing from `globals.css` is overridden in each module.
 
-- **Shell:** a 248px sidebar (`#fbfcfe`, divider border) with the wordmark, a workspace card, icon-and-label navigation in pale azure selection, a setup-progress card while onboarding is unfinished, and the storage note with "Obriši nacrt". Below 860px the sidebar becomes a header with a four-column tab row; the reset action becomes an icon button.
+- **Shell:** a 248px sidebar (`#fbfcfe`, divider border) with the wordmark, a workspace card, icon-and-label navigation in pale azure selection, a setup-progress card while onboarding is unfinished (in the demo, a grey placeholder card holds its place while the tab's draft is read, so the page does not jump), and the storage note with "Obriši nacrt". Below 860px the sidebar becomes a header with a four-column tab row (12 px labels); the reset action becomes an icon button. The header row keeps its own height (`grid-template-rows: auto 1fr`). The onboarding stepper always shows its "Korak N od 5" line on phones ("Podešavanje u 5 koraka" on the start page) for the same reason. The overview's setup panel has its sparkle icon beside the heading (no icon tile) and a checklist of rows with dividers, not a box inside the panel.
 - **Onboarding:** a white top bar, a five-item step indicator (current step outlined in azure, completed steps in Outcome Green, locked steps dashed), and one white card per step on the Cloud background. Below 720px the step labels collapse to numbers with a "Korak N od 5" line, and actions stack full width.
 - **Forms:** visible labels, 44px minimum control height, 6px field radius, azure focus ring, red border plus written message for invalid fields, and an error summary with links that focus each field. Choices use radio cards with a pale azure selected state; booking uses a switch. Inputs use 16px text on narrow screens to avoid mobile zoom.
 - **Feedback:** notices in info (pale azure), success (pale green), and warning (pale amber) variants; native `<dialog>` confirmations for destructive actions; a skeleton loading state while the browser-tab draft is read.
@@ -266,7 +277,7 @@ The onboarding (`/onboarding/`) and workspace (`/workspace/`) reuse the landing 
 - **Icons and contrast:** every lucide icon gets `aria-hidden="true"` unless it carries its own `aria-label` (a unit test checks this). Small grey text on tinted backgrounds needs at least 4.5:1; use `#505e76` on `#e6ebf3` counts, `#56637a` for initials on `#e9edf5`, `#8a5a18` on the pale amber chip, and `#5c6d86` for 10–12 px notes.
 - **No inline styles:** the production CSP blocks `style` attributes. Put fixed sizes in CSS (for example `:nth-child` heights for waveform bars) and set changing sizes through the CSSOM (`components/ProgressFill.tsx`).
 - **404 and error pages:** a centred white card on the Cloud background with the wordmark, a title, one sentence, and a blue primary plus an outlined secondary action (global `.status-*` classes).
-- **Help chat (landing, account and 404 pages):** an azure pill "Pomoć" button fixed 24 px from the bottom right (16 px on phones) opens a white 380 px panel with a 16 px radius and the hero-card shadow: a header with a pale azure chat icon, "Pomoć za aisistent", the grey line "Unapred napisani odgovori · nije AI", and icon buttons for a new conversation and closing; a light message area with a bordered privacy notice, pale azure replies on the left and azure visitor messages on the right; white pill links and suggested questions with azure text; a 44 px field with an azure send button; and a footer line with a "Privatnost" text button that expands a grey note. On phones the panel becomes a full-width bottom sheet and the button hides while it is open.
+- **Help chat (landing, account and 404 pages):** an azure pill "Pomoć" button fixed 24 px from the bottom right (on phones up to 560 px, a 52 px round icon button 16 px from the corner, still named "Pomoć" for screen readers) opens a white 380 px panel with a 16 px radius and the hero-card shadow: a header with a pale azure chat icon, "Pomoć za aisistent", the grey line "Unapred napisani odgovori · nije AI", and icon buttons for a new conversation and closing; a light message area with a bordered privacy notice, pale azure replies on the left and azure visitor messages on the right; white pill links and suggested questions with azure text; a 44 px field with an azure send button; and a footer line with a "Privatnost" text button that expands a grey note. On phones the panel becomes a full-width bottom sheet and the button hides while it is open.
 - **Firm overview:** a real organization's Pregled has its name as the title with the "Podaci firme" badge, four status cards (Danas, Baza znanja, Tim, Razgovori; the last muted while empty), a "Šta dalje" list beside "Kako se asistent javlja", and a full-width "Poslednji razgovori" panel with a dashed empty state. No invented data; only the demo shows examples. Workspace content is at most 1240 px wide and centered in the space beside the sidebar.
 - **Example labels:** every demo workspace page header carries a "Primer podataka" badge; reply previews and example conversations state that they are rule-assembled and not AI output or real calls.
 

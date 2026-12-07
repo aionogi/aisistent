@@ -42,15 +42,15 @@ The site is a prototype, so it is hidden from search engines on purpose (`robots
 | Favicon | Done | `app/icon.svg` for modern browsers. Added on 2026-12-07 from the same logo: `app/favicon.ico` (16, 32 and 48 px) for older browsers, and `app/apple-icon.png` (180×180, square, because iOS rounds the corners itself). The build links all three, and they skip the request proxy like `icon.svg`. | None. |
 | `sitemap.xml` and `robots.txt` | Later | Both return 404. Correct while the whole site is `noindex`. | At launch, add `app/robots.ts` (allow the public pages, disallow `/org/`, `/app/`, `/account/`, `/auth/`, `/api/`, `/chat/`, `/invite/`), and `app/sitemap.ts` with the public pages and the real domain (agent). |
 | Analytics | Later | Decided on 2026-10-28: PostHog EU, public pages only, after cookie consent, never session recordings in workspaces (`docs/architecture/m3-platform-options.md`). Not set up. | Choose between PostHog with a consent banner, or cookieless analytics on the public pages, which needs no banner (user). Then add it with the CSP change (agent). |
-| One clear call to action | Partial | The home page has seven different button texts leading to three places: the demo section, onboarding and the demo workspace. | Design proposal 1 (user decides). |
+| One clear call to action | Done | Since 2026-12-07 the home page has one main button, "Isprobajte demo", with the same words in the header, the hero and the closing section. Everything else is a text link: onboarding, the demo workspace, "Kako radi?". The two extra buttons in the channels section are gone. See the One Main Action Rule in `demo/DESIGN.md`. | At launch, change the main action to sign-up everywhere at once (agent). |
 | Custom 404 page | Done | `app/not-found.tsx` (Serbian, links home and to the account), plus `app/error.tsx` and `app/global-error.tsx` (checkpoint 11). | None. |
 | Broken links | Done | Checked on 2026-12-07: a rendered crawl of 11 pages (home, demo workspace and its 3 sections, onboarding and its 4 steps, `/app/`) found no broken links and no browser console errors. Every anchor on the home page has its target, and there are no external links. | Repeat after page changes, and against the live site before launch (agent). |
 | Form validation | Done | Onboarding and workspace forms validate in the browser (`lib/workspace/validation.ts`), with Serbian errors and `aria-invalid` (checkpoint 12). The save action checks the whole draft's shape and limits again on the server (`parseDraft`), and URL imports check the address. The public chat endpoint refuses bodies over 4 KB before the AI is called. | Keep server checks with every new form (agent). |
 | Alt text on images | Done | No `<img>` on any page; graphics are CSS and inline icons. Every lucide icon must have `aria-hidden="true"` or an `aria-label`, and unit tests enforce it. | Give every future image a meaningful `alt`, or `alt=""` if decorative (agent). |
 | Compress images | Done | No raster images. Fonts are subset `woff2`, and the home page weighs 247 KiB in total. | Serve future images through `next/image` as WebP or AVIF (agent). |
-| Page loading speed | Partial | Lighthouse 13.6, mobile, local production build, 2026-12-07: home 100 (LCP 1.1 s, CLS 0.02). The demo workspace scores 85 and onboarding 84: LCP about 3 s, and the content jumps by CLS 0.20 and 0.19 when the draft loads after the first paint (`DraftLoading` swapped for the page in `AppShell.tsx`). | Remove the jump: design proposal 2 (agent, after approval). Measure the live site after deploying (user or agent with access). |
+| Page loading speed | Done locally | Lighthouse 13.6, mobile, local production build. Before (2026-12-07): home 100, demo workspace 85, onboarding 84; on phones the content jumped by CLS 0.20 and 0.19 while the draft loaded. Two causes, both fixed: the phone header row stretched while the page was short, and the setup card and the "Korak N od 5" line appeared late. After the fix: home 99, workspace 92, onboarding 91; CLS 0.025 on all three; LCP 1.1 s, 2.8 s and 3.1 s. | Measure the live site after deploying (user, or the agent with access). |
 | Color contrast | Done | Lighthouse accessibility 100 on the home page, workspace and onboarding. impeccable flagged one low-contrast mark, which is decorative and hidden from assistive technology. | Keep checking new colors against AA (agent). |
-| Mobile friendly | Done | No horizontal scrolling on an iPhone 13 (home and workspace), a responsive layout from checkpoint 12, and a mobile Lighthouse run. One issue: the floating "Pomoć" button covers part of the home illustration on phones. | Design proposal 4 (user decides). |
+| Mobile friendly | Done | No horizontal scrolling at 320, 360, 390, 412 and 768 px (home), or on an iPhone 13 (home, workspace, onboarding); a responsive layout from checkpoint 12; a mobile Lighthouse run. Since 2026-12-07, "Pomoć" is a 52 px round icon button on phones. On screens up to 370 px the header button hides, so the menu button stays in view; the same button sits just below in the hero. | None. |
 | Accessibility | Done | A pass over every page (checkpoint 12): skip link, focus, labels, live regions, `lang="sr-Latn"`, and Lighthouse 100 on the measured pages. Lighthouse found one mismatch: the home page card "Telefonski asistent" had an `aria-label` that did not match its visible text, which confuses voice-control users. Fixed on 2026-12-07: the label is gone, so the link's name is its visible text, "Telefonski asistent Isprobajte simulaciju". Lighthouse's check now passes. | None. |
 
 ## Audit results (2026-12-07)
@@ -82,9 +82,9 @@ Everything ran here against a local production build (`next start`); the live si
   - the Figma MCP, because its server could not connect from this environment;
   - the "taste" and Emil Kowalski skills, which are not installed here (impeccable's command-line tool ran instead).
 
-## Design proposals (not approved, nothing changed)
+## Design proposals
 
-The user asked on 2026-12-07 to hear the design proposals before any are applied. Status: waiting for the user's choice.
+The user asked on 2026-12-07 to hear the design proposals before any are applied, then chose 1, 2 with 3, 4, and 5 with 7 the same day. They are applied; 6 waits for the legal texts. The results are under "After the design changes" below.
 
 1. **One main action on the home page.** Today the buttons read:
    - "Isprobaj demo";
@@ -108,3 +108,21 @@ The user asked on 2026-12-07 to hear the design proposals before any are applied
    - give the answers in the questions section a maximum width of about 70 characters.
 6. **Social preview image and footer links.** A 1200×630 image in the site's style, and footer links "Privatnost" and "Uslovi korišćenja" once the texts exist.
 7. **Design tokens.** Bring colors, font sizes and radii into the scales of `demo/DESIGN.md`, so new pages stop adding new values. This is cleanup with no visible change.
+
+## After the design changes (2026-12-07)
+
+These checks ran on a local production build:
+
+- **Lighthouse, mobile:** home 99 / 100 / 100 / 60, workspace 92 / 100 / 100 / 60, onboarding 91 / 100 / 100 / 60 (performance / accessibility / best practices / SEO). CLS is 0.025 on each.
+- **Layout shift with 4× CPU slowdown and a slow network** (Playwright, a 412 px phone):
+  - workspace 0.204 → 0.025, onboarding 0.193 → 0.025;
+  - what is left is the footer moving down as the page fills.
+- **impeccable on the rendered pages:**
+  - home 40 → 16 findings; all of them are inside illustrations, at 10–11 px, or nested frames that draw a window or a chat bubble;
+  - workspace 2 → 0; onboarding 0.
+- **impeccable on the source:** 509 → 435 advisories; colors outside `DESIGN.md` went from 202 to 147.
+- **Not changed:**
+  - the illustrations' own frames (the browser window in the first step picture, the preview bubble in the transcript, the dashboard miniature), which draw real objects;
+  - the error summary's red side bar in forms;
+  - the colors that appear only once.
+
