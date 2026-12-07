@@ -101,6 +101,15 @@ export default function AppShell({ children }: { children: ReactNode }) {
             <span className={styles.setupAction}>{completed ? "Nastavi podešavanje" : "Započni podešavanje"}</span>
           </Link>
         )}
+        {/* Until the demo draft is read, hold the card's place so the page below does not jump when it appears. */}
+        {!ready && !readOnly && (
+          <div className={`${styles.setupCard} ${styles.setupPending}`} aria-hidden="true">
+            <span className={styles.setupTitle}>Podešavanje asistenta</span>
+            <span className={styles.setupMeta}>Učitavanje…</span>
+            <span className={styles.setupBar} />
+            <span className={styles.setupAction}>&nbsp;</span>
+          </div>
+        )}
 
         <div className={styles.sidebarBottom}>
           {isDemo ? (

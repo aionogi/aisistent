@@ -1,5 +1,18 @@
 # Claude handoff
 
+Latest checkpoint (2026-12-07): the user pulled `main` and applied migrations 0012 and 0013 on Supabase. The voice accounts wait for budget ("in the coming days"), so no real call has been made. `docs/launch-readiness.md` is the checklist for real customers and the public launch, and it is to be kept current:
+- the privacy policy, terms and data processing agreement are missing (R26, lawyer);
+- the Auth0 password and attack-protection settings are for the user to confirm (runbook "Auth0 sign-in protection");
+- the user chose design proposals 1–5 and 7 on 2026-12-07, and they are applied:
+  - one main action, "Isprobajte demo";
+  - no jump while the workspace loads;
+  - larger text;
+  - a round "Pomoć" button on phones;
+  - fewer template patterns;
+  - named border colors.
+
+  The rules are in `demo/DESIGN.md`. Proposal 6 (social image and legal footer links) waits for the legal texts. Ask before other design changes.
+
 Latest checkpoint (2026-12-01, M4 telephony step 1, voice test call): owners and admins talk to their assistant by voice from the browser ("Probni poziv", `/org/<id>/assistant/call/`). Migration 0013 (`app.voice_sessions`, channel `test_call`), `lib/voice/`, endpoints `app/api/voice/session/` and `/finish/` behind `VOICE_AGENT_SECRET`, and a separate worker in `voice/` (LiveKit Agents 1.10.0, Soniox or Deepgram, Claude, Azure `sr-Latn-RS-SophieNeural`, its own `npm run typecheck` and `npm test`). Audio is never recorded (`record: false`, no Egress); only the transcript is stored. Off until the user creates LiveKit Cloud, Soniox and Azure accounts, sets the Vercel variables and runs the worker on their computer (runbook "Voice test call (LiveKit)", risk R25). No real call has been made yet. Step 2 (a +381 number through SIP) needs a company.
 
 Latest checkpoint (2026-11-30, requests for the team): a customer's name and phone in a chat become a request (migration 0012, `lib/assistant/requests.ts`, `capture.ts` run with `after()`, `lib/db/requests.ts`). It appears in Razgovori, where any member marks it done. The extraction is a separate structured-output call; the replies are unchanged. The user's decision (2026-11-30): Serbia only for now, no EU processing work. R23 is framed under Serbian data protection law: a lawyer's confirmation is needed before real customers.

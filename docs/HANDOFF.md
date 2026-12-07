@@ -1,8 +1,26 @@
 # Development handoff
 
-Updated: 2026-12-01.
+Updated: 2026-12-07.
 
 ## Current objective
+
+**Where we stopped (2026-12-07):**
+- **Main is current on the user's computer.** PR [aionogi/aisistent#9](https://github.com/aionogi/aisistent/pull/9) (voice test call) is merged. The user pulled `main` and ran `npm run migrate:supabase`, which applied migrations 0012 and 0013 on Supabase.
+- **Voice waits for budget.** The voice accounts (LiveKit Cloud, Soniox, Azure Speech) are not created yet; the user plans to create them in the coming days. Until then the test call stays off, and no real call has been made.
+- **Launch-readiness review (2026-12-07).** At the user's request: [launch-readiness.md](launch-readiness.md) lists each item for real customers and for a public launch, with its status, evidence and owner. It also covers the four security questions:
+  - session tokens in browser storage: none;
+  - admin checks only in the browser: no, the server enforces them;
+  - sign-in without a rate limit: the app limits it, and Auth0's protection is to be confirmed;
+  - password strength: Auth0's policy, to be confirmed.
+- **Gaps found:**
+  - blocking: no privacy policy, terms or data processing agreement (new risk R26, lawyer);
+  - for public launch: no social preview image, sitemap or robots file (the site is `noindex` on purpose), and no analytics;
+  - performance: the content jumps when the workspace and onboarding load (CLS about 0.2).
+- **Design changes (2026-12-07).** After hearing the proposals, the user chose 1–5 and 7, and they are applied (see "Design changes chosen by the user" below). Proposal 6 waits for the legal texts.
+- **User's next steps:**
+  - check the Auth0 settings (runbook "Auth0 sign-in protection");
+  - create the voice accounts when the budget allows;
+  - find a lawyer for R23, R25 and R26.
 
 **Checkpoint — M4 telephony step 1, voice test call from the browser (2026-12-01):** the user approved the telephony plan and chose to start with a test call from the browser, which needs no company and no number (the clients will be firms in Serbia; there is no company yet). Built locally and tested; **off until the user creates the accounts**, applies migration 0013 and starts the worker.
 - **What it does:** "Asistent" → "Probni poziv" (`/org/<id>/assistant/call/`, owners and admins with MFA). The owner talks; the assistant greets with an AI disclosure and answers in Serbian from the firm's settings and knowledge, in short spoken sentences (`buildInstructions(…, "test-call")`, `SPOKEN_STYLE`). The call appears under "Razgovori" as "Probni poziv"; a name and phone number make a request for the team. No audio is recorded.
@@ -367,6 +385,106 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Dependency audit on PR aionogi/aisistent#10 (2026-12-07)
+
+**Why CI failed.** All tests and the build passed; only the `npm audit --omit=dev --audit-level=high` step failed. New advisories covered the `glob` 14.0.3 and `minimatch` 11.0.3 that the October override kept inside `@sentry/bundler-plugins`, Sentry's build helper, which the app does not run (`withSentryConfig` is not used):
+- `minimatch`: high;
+- `glob`: moderate.
+
+**Fix.** The override now pins three packages, still only inside that package:
+- `glob` 14.0.6 (2026-11-12);
+- `minimatch` 11.0.9 (2026-11-16);
+- `brace-expansion` 5.0.13 (2026-11-11).
+
+Newer releases were skipped because they are under two weeks old.
+
+**Audit result.** Before: 1 high and 4 moderate findings. After: 0 high, 0 moderate and 5 low. All five low findings come from one `minimatch` advisory (GHSA-3924-r96c-gp9w), fixed in 11.0.10 (2026-11-30).
+
+**Next.** After 2026-12-14, raise the `minimatch` pin to 11.0.10 and check that `npm audit` shows 0 findings. Moving `@sentry/nextjs` to 11.23.0 would also clear them, but it needs a real Sentry payload read first (see the Sentry record).
+
+**Checks:**
+- `npm run typecheck`;
+- `npm test` 306/306;
+- `npm run build`;
+- `npm ls` shows the three pinned versions.
+
+### Design changes chosen by the user (2026-12-07)
+
+**What changed:**
+
+- **One main action.** The landing page says "Isprobajte demo" in the header, the hero and the closing section. The other links are text links:
+  - "Podesite svog asistenta" and "Otvorite demo radni prostor" under the dashboard;
+  - the channels section lost its dark "Započnite podešavanje" and "Pogledajte demo" buttons.
+
+  On screens up to 400 px the header button drops its arrow, and up to 370 px it hides (the hero button is just below).
+- **No jump while loading:**
+  - the phone header row of the workspace no longer stretches while the page is short (`grid-template-rows: auto 1fr`);
+  - the demo shows a grey placeholder for the setup card until the tab's draft is read;
+  - the onboarding stepper always has its "Korak N od 5" line on phones.
+- **Larger text.** Landing notes, captions, FAQ and footer went from 10–11 px to 12–15 px. The simulation transcript is 14 px. The illustrations have no text under 10 px. Workspace tab labels on phones are 12 px.
+- **"Pomoć" on phones** is a 52 px round icon button; screen readers still hear "Pomoć".
+- **Fewer template patterns:**
+  - the step numbers 01–03 are gone;
+  - the orb's inner ring has a neutral shadow instead of a colored glow;
+  - the overview's setup panel has its icon beside the heading and a divided list instead of a box inside the panel;
+  - paragraphs use `text-wrap: pretty`, and FAQ answers are at most 68 characters wide.
+- **Named border colors.** Seven recurring values are now CSS variables (`--focus-ring`, `--border-control`, `--border-selected`, `--border-field`, `--border-input`, `--pending-border`, `--hover-surface`), used everywhere and listed in `DESIGN.md`.
+
+**Checks:**
+
+- `npm run typecheck`, `npm test` 306/306, `npm run test:e2e` 36/36, `npm run build`.
+- Lighthouse, mobile: home 99/100/100/60, workspace 92/100/100/60 (was 85), onboarding 91/100/100/60 (was 84); CLS 0.025 on each.
+- A layout-shift trace with a 4× slower CPU and a slow network: workspace 0.204 → 0.025, onboarding 0.193 → 0.025.
+- impeccable: home 40 → 16 findings, all inside illustrations; workspace 2 → 0; source advisories 509 → 435.
+- No horizontal overflow at 320, 360, 390, 412 and 768 px.
+- The onboarding start still redirects to the first step, with no console errors.
+- Screenshots on desktop and an iPhone 13 were reviewed.
+
+**Not run:** `npm run test:recovery` (no database change), and the live site (not reachable from here).
+
+### Favicons and the channel card's name (2026-12-07)
+
+After the review, the agent made two fixes that change no design:
+
+- **Icons.** `app/favicon.ico` (16, 32 and 48 px) and `app/apple-icon.png` (180×180, square). Both were rendered from `app/icon.svg` with Chromium. `proxy.ts` skips them like `icon.svg`.
+- **Link name.** The home page's "Telefonski asistent" link lost its `aria-label`. Its name is now its visible text.
+
+Checks:
+
+- `npm run typecheck`;
+- `npm test`: 306/306;
+- `npm run test:e2e`: 36/36;
+- `npm run build`;
+- on the built site, `/favicon.ico` and `/apple-icon.png` answered 200, and the page head links all three icons;
+- Lighthouse accessibility and best practices on the home page: 100 and 100, with the label check passing;
+- Playwright names the link "Telefonski asistent Isprobajte simulaciju".
+
+### Launch-readiness review (2026-12-07)
+
+These checks ran against a local production build (`next start`). The live site and the Figma MCP server cannot be reached from the agent's network, and the "taste" and Emil Kowalski skills are not installed. The impeccable command-line tool (4.10.0, engine `@impeccable/cli-linux-x64`) ran instead.
+
+- **Lighthouse 13.6, mobile, performance / accessibility / best practices / SEO:**
+  - home: 100 / 100 / 100 / 60;
+  - demo workspace: 85 / 100 / 100 / 60;
+  - onboarding: 84 / 100 / 100 / 60.
+  - SEO is low only because of `noindex`. The two lower performance scores come from CLS 0.20 and 0.19: `DraftLoading` is replaced by the page after hydration.
+- **impeccable `detect` on the rendered pages:**
+  - home: 40 findings, mostly text under 12 px in the mockups, with some in real notes and the footer;
+  - workspace: 2 findings;
+  - onboarding: none.
+- **impeccable on the source:** 509 findings, almost all colors, font sizes and radii outside `demo/DESIGN.md`.
+- **Crawl:**
+  - a rendered Playwright crawl of 11 pages found no broken links and no console errors, and every home-page anchor has its target;
+  - an iPhone 13 shows no horizontal overflow;
+  - `/favicon.ico`, `/apple-icon.png`, `/robots.txt` and `/sitemap.xml` return 404, and there are no Open Graph tags.
+- **Code review of the four security questions:**
+  - no `localStorage` anywhere;
+  - the Auth0 session cookie is `HttpOnly`;
+  - the client access-token endpoint is off;
+  - roles are enforced in the database functions, with end-to-end refusal tests;
+  - `/auth/login` is limited to 30 a minute per address.
+- No code changed. The documents changed: `docs/launch-readiness.md`, runbook "Auth0 sign-in protection", R4 marked resolved and R26 added in `docs/security/m3-evidence.md`, and M4 in `docs/MILESTONES.md`.
 
 ### Voice test call (2026-12-01)
 

@@ -38,8 +38,7 @@ export function SetupChecklist() {
       />
       <section className={styles.setupPanel} aria-labelledby="setup-title">
         <div className={styles.setupIntro}>
-          <span className={styles.setupIcon}><Sparkles size={20} aria-hidden="true" /></span>
-          <h2 id="setup-title">Podešavanje asistenta</h2>
+          <h2 id="setup-title" className={styles.setupHeading}><Sparkles size={19} aria-hidden="true" />Podešavanje asistenta</h2>
           <p>Delatnost, podaci o poslu, radno vreme i način razgovora. Na kraju pregledate celu konfiguraciju.</p>
           <div className={styles.inlineButtons}>
             {!readOnly && <Link href={onboardingStartHref(environment.onboardingBasePath)} className={styles.primaryLink}>{draft.industry ? "Nastavi podešavanje" : "Započni podešavanje"}<ArrowRight size={16} aria-hidden="true" /></Link>}

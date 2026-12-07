@@ -33,7 +33,10 @@ export default function OnboardingFrame({ children }: { children: ReactNode }) {
       </header>
 
       <nav className={styles.stepper} aria-label="Koraci podešavanja">
-        {currentIndex >= 0 && <p className={styles.stepCount}>Korak {currentIndex + 1} od {STEPS.length}<span> · {STEPS[currentIndex].label}</span></p>}
+        {/* The start page has no step yet but keeps the line's height, so the steps do not jump when it opens one. */}
+        {currentIndex >= 0
+          ? <p className={styles.stepCount}>Korak {currentIndex + 1} od {STEPS.length}<span> · {STEPS[currentIndex].label}</span></p>
+          : <p className={styles.stepCount}>Podešavanje u {STEPS.length} koraka</p>}
         <ol>
           {STEPS.map((step, index) => {
             const isCurrent = step.id === current;

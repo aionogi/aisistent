@@ -69,7 +69,7 @@ export default function Home() {
         <div className="header-actions">
           <span className="demo-label">Demo verzija</span>
           <a className="header-login" href="/app/">Prijava</a>
-          <a className="button button-blue header-cta" href="#demo">Isprobaj demo <ArrowUpRight /></a>
+          <a className="button button-blue header-cta" href="#demo">Isprobajte demo <ArrowUpRight /></a>
           <button className="menu-button" type="button" aria-expanded={menuOpen} aria-controls="main-navigation" aria-label={menuOpen ? "Zatvori meni" : "Otvori meni"} onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X  aria-hidden="true" /> : <Menu  aria-hidden="true" />}
           </button>
@@ -82,7 +82,7 @@ export default function Home() {
             <h1 id="hero-heading">Vaš novi asistent.<br /><span>Uvek pri<br className="desktop-break" /> telefonu.</span></h1>
             <p>Dok ste vi posvećeni poslu, aisistent je tu za vaše klijente. Pozivi, pitanja i dogovori — sve počinje dobrim razgovorom.</p>
             <div className="hero-actions">
-              <a className="button button-blue button-large" href="#demo">Upoznajte aisistent <ArrowRight size={19} aria-hidden="true" /></a>
+              <a className="button button-blue button-large" href="#demo">Isprobajte demo <ArrowRight size={19} aria-hidden="true" /></a>
               <a className="text-link" href="#how-it-works"><span className="play-circle"><Play size={12} fill="currentColor" aria-hidden="true" /></span> Kako radi?</a>
             </div>
             <div className="hero-note"><Check size={15} aria-hidden="true" /> Bez registracije <span /> Interaktivni demo</div>
@@ -131,17 +131,17 @@ export default function Home() {
           <div className="steps">
             <article className="step">
               <div className="step-visual website-visual"><div className="tiny-browser"><div><i /><i /><i /></div><span><Globe2 size={16} aria-hidden="true" /> vasposao.rs</span><b /><b /><b /></div><span className="step-icon"><Plus size={18} aria-hidden="true" /></span></div>
-              <div className="step-heading"><span>01</span><h3>Upoznajte ga sa poslom</h3></div>
+              <h3>Upoznajte ga sa poslom</h3>
               <p>Usluge, radno vreme i odgovori na česta pitanja. Sve što želite da vaši klijenti znaju.</p>
             </article>
             <article className="step">
               <div className="step-visual voice-visual"><div className="voice-lines" aria-hidden="true">{Array.from({ length: 11 }, (_, index) => <i key={index} />)}</div><span className="voice-caption"><AudioLines size={14} aria-hidden="true" /> Ton koji liči na vas</span></div>
-              <div className="step-heading"><span>02</span><h3>Dajte mu svoj karakter</h3></div>
+              <h3>Dajte mu svoj karakter</h3>
               <p>Smiren i profesionalan ili srdačan i opušten. Vi birate kako vas asistent predstavlja.</p>
             </article>
             <article className="step">
               <div className="step-visual ready-visual"><div className="ready-avatar"><Brand /></div><span className="ready-message"><Check size={14} aria-hidden="true" /> Spreman za razgovor</span></div>
-              <div className="step-heading"><span>03</span><h3>Proverite prvi razgovor</h3></div>
+              <h3>Proverite prvi razgovor</h3>
               <p>Isprobajte odgovore i prilagodite detalje. Dobar početak pre prvog razgovora sa klijentom.</p>
             </article>
           </div>
@@ -160,7 +160,7 @@ export default function Home() {
           <DashboardPreview />
           <div className="workspace-caption"><span><Check size={15} aria-hidden="true" /> Pregled razgovora</span><span><Check size={15} aria-hidden="true" /> Jasni sažeci</span><span><Check size={15} aria-hidden="true" /> Vaša baza znanja</span></div>
           <div className="workspace-cta">
-            <Link className="button button-blue" href="/onboarding/">Podesite svog asistenta <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link className="text-link text-link-accent" href="/onboarding/">Podesite svog asistenta <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link className="text-link" href="/workspace/">Otvorite demo radni prostor <ArrowRight size={16} aria-hidden="true" /></Link>
             <p>Primer podataka, bez prijave. Podešavanje se čuva samo u ovoj kartici pregledača.</p>
           </div>
@@ -189,7 +189,7 @@ export default function Home() {
           <div className="container closing-content">
             <Brand light />
             <h2 id="closing-title">Manje „javiću se kasnije“.<br />Više vremena za vaš posao.</h2>
-            <a className="button button-white button-large" href="#demo">Isprobajte aisistent <ArrowRight size={19} aria-hidden="true" /></a>
+            <a className="button button-white button-large" href="#demo">Isprobajte demo <ArrowRight size={19} aria-hidden="true" /></a>
             <p>Vaš sledeći dobar razgovor počinje ovde.</p>
           </div>
         </section>

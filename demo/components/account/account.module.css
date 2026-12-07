@@ -6,8 +6,8 @@
 .brandLink :global(.brand) { font-size: 22px; }
 .brandLink :global(.brand) svg { width: 27px; height: 27px; margin-right: 6px; }
 .topbarActions { display: flex; align-items: center; gap: 12px; }
-.envBadge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid #f1dcbd; border-radius: 5px; background: var(--pending-surface); color: #84561b; font-size: 11px; font-weight: 700; }
-.textLink { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 12px; border: 1px solid #d5def0; border-radius: 8px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; }
+.envBadge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--pending-border); border-radius: 5px; background: var(--pending-surface); color: #84561b; font-size: 11px; font-weight: 700; }
+.textLink { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border-control); border-radius: 8px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; }
 .textLink:hover { background: #f3f6fd; }
 .primaryLink { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 8px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; }
 .primaryLink:hover { background: var(--blue-dark); }
@@ -26,7 +26,7 @@
 .organizations li { border-bottom: 1px solid var(--line); }
 .organizationLink { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 14px 16px; color: var(--ink); }
 .organizationLink:hover { background: #f5f7fc; }
-.organizationLink:focus-visible { outline: 3px solid #93b5ff; outline-offset: -3px; }
+.organizationLink:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
 .organizations li:last-child { border-bottom: 0; }
 .organizations strong { font-size: 14px; overflow-wrap: anywhere; }
 .role { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--secondary-text); white-space: nowrap; }

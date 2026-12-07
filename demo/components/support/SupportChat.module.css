@@ -57,7 +57,7 @@
   align-items: center;
   min-height: 34px;
   padding: 6px 12px;
-  border: 1px solid #d6e2fb;
+  border: 1px solid var(--border-selected);
   border-radius: 999px;
   background: #fff;
   color: var(--blue-dark);
@@ -75,7 +75,7 @@
 .composer { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; border-top: 1px solid var(--line); }
 .composer input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #ccd5e3; border-radius: 10px; background: #fff; color: var(--ink); font-size: 14px; }
 .composer input::placeholder { color: #6b7890; }
-.composer input:focus-visible { outline: 3px solid #93b5ff; outline-offset: 1px; border-color: var(--blue); }
+.composer input:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 1px; border-color: var(--blue); }
 .send { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; }
 .send:hover:not(:disabled) { background: var(--blue-dark); }
 .send:disabled { background: #c3cee0; }
@@ -90,7 +90,9 @@
 
 /* Phones: the panel becomes a bottom sheet over the page; its own header closes it. */
 @media (max-width: 560px) {
-  .launcher { right: 16px; bottom: 16px; min-height: 48px; padding: 0 17px 0 14px; }
+  /* A round icon button on phones, so it covers less of the page; the word stays for screen readers. */
+  .launcher { right: 16px; bottom: 16px; width: 52px; height: 52px; min-height: 52px; padding: 0; justify-content: center; }
+  .launcher span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .launcher[aria-expanded="true"] { display: none; }
   .panel { right: 0; bottom: 0; left: 0; width: 100%; height: min(88dvh, 640px); border-width: 1px 0 0; border-radius: 16px 16px 0 0; }
   .composer input { font-size: 16px; }

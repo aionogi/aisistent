@@ -202,6 +202,18 @@ A QR code or recovery code must never be photographed, sent or stored next to th
 
 Auth0's pricing lists MFA factors as not available on the Free plan, and a new tenant gets a trial of paid features. The docs do not say whether one-time passwords keep working when the trial ends. Before relying on the requirement after the trial, check the factor page or ask Auth0, or move to a paid plan before launch. If factors stop, only the step-up sign-in is affected: the Action acts only when the app asks for MFA.
 
+## Auth0 sign-in protection
+
+The app never sees passwords. People type them on Auth0's page, so the password rules and the protection against guessing are tenant settings, not code. The app adds its own limit in front: 30 visits to `/auth/login` a minute per address (`lib/operations/rate-limits.ts`). Check these settings once before real customers, and again after any plan change (`docs/launch-readiness.md`). The dashboard's names change from time to time; if one is missing, search Auth0's docs for the feature name.
+
+1. **Security → Attack Protection → Brute-force Protection:** on. It blocks repeated failed sign-ins to one account and emails its owner. Keep the default threshold (10 failed attempts), with blocking and the notification email both on.
+2. **Security → Attack Protection → Suspicious IP Throttling:** on. It slows many sign-in or sign-up attempts from one address. Auth0's plan comparison lists both of these protections on the Free plan.
+3. **Authentication → Database → Username-Password-Authentication → password policy:** at least **Good**, which means 8 characters with three of lowercase, uppercase, digits and symbols. **Excellent** is stronger: 10 characters, and no more than two identical characters in a row. Turn on the **dictionary** check, which refuses common passwords, and **personal data** (no name or email in the password). Changing the policy affects only new passwords and password changes.
+4. **Security → Attack Protection → Breached Password Detection** refuses passwords found in public data leaks. Auth0's plan comparison lists it only on paid plans. Decide at the same time as the MFA plan question above.
+5. **Bot Detection**, or a challenge on sign-up, when sign-up is open to the public.
+
+Owners' and admins' changes also require the second factor (above), so a guessed password alone opens only read-only pages.
+
 ## Invitation email (Lettermint)
 
 Invitations are emailed once `LETTERMINT_API_TOKEN` and `EMAIL_FROM` are set; without them the owner copies the link. Lettermint needs a verified domain to send to other people, so full delivery waits for a domain. The code is in `demo/lib/email/`.
