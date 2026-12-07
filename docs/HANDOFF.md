@@ -17,7 +17,16 @@ Updated: 2026-12-07.
   - for public launch: no social preview image, sitemap or robots file (the site is `noindex` on purpose), and no analytics;
   - performance: the content jumps when the workspace and onboarding load (CLS about 0.2).
 - **Design changes (2026-12-07).** After hearing the proposals, the user chose 1–5 and 7, and they are applied (see "Design changes chosen by the user" below). Proposal 6 waits for the legal texts.
+- **Legal drafts (2026-12-07).** At the user's choice, [docs/legal/](legal/README.md) has Serbian drafts for the lawyer:
+  - a data inventory from the code;
+  - a privacy policy;
+  - terms of use;
+  - a data processing agreement;
+  - 18 questions.
+
+  Nothing is published, and the site links to none of them until the lawyer approves.
 - **User's next steps:**
+  - send `docs/legal/` to the lawyer;
   - check the Auth0 settings (runbook "Auth0 sign-in protection");
   - create the voice accounts when the budget allows;
   - find a lawyer for R23, R25 and R26.
@@ -385,6 +394,33 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Legal drafts for the lawyer (2026-12-07)
+
+**What was written.** At the user's choice (option 1 of the next steps), [docs/legal/](legal/README.md) holds five Serbian drafts and an English README. Nothing is published. There is no app change.
+
+**The data inventory** was built from:
+- the migrations (every table and column with personal data);
+- the cleanup job and the session lifetimes (3 days, 12 hours of inactivity);
+- the rate-limit keys (HMAC, no addresses);
+- the cookies (`__session`, `__txn_*`, `aisistent_last_org` for 90 days) and browser storage;
+- the chat notices;
+- the risk register and the provider regions in the runbook.
+
+**The legal references** come from a web search on 2026-12-07 and need the lawyer's confirmation:
+- ZZPL Articles 45, 47 and 52;
+- the 2019 country list naming the US only under Privacy Shield;
+- Article 160 of the Law on Electronic Communications (2023) for cookies.
+
+**Gaps found while writing.** They are listed in section 7 of the inventory and are not built:
+- no deletion of a user account;
+- no retention period for the activity log;
+- no record of accepting the terms;
+- no contact address on the company's domain;
+- provider retention periods to confirm;
+- clinics' callers may mention health data, which is a special category (question 8 for the lawyer).
+
+**Checks:** no code changed, so no tests were run.
 
 ### Dependency audit on PR aionogi/aisistent#10 (2026-12-07)
 

@@ -1,7 +1,9 @@
 # Claude handoff
 
 Latest checkpoint (2026-12-07): the user pulled `main` and applied migrations 0012 and 0013 on Supabase. The voice accounts wait for budget ("in the coming days"), so no real call has been made. `docs/launch-readiness.md` is the checklist for real customers and the public launch, and it is to be kept current:
-- the privacy policy, terms and data processing agreement are missing (R26, lawyer);
+- the privacy policy, terms and data processing agreement exist only as drafts for the lawyer, in `docs/legal/` (2026-12-07, R26):
+  - publish nothing from them before the lawyer approves;
+  - keep `docs/legal/data-inventory.md` current whenever stored data, retention, providers or cookies change;
 - the Auth0 password and attack-protection settings are for the user to confirm (runbook "Auth0 sign-in protection");
 - the user chose design proposals 1–5 and 7 on 2026-12-07, and they are applied:
   - one main action, "Isprobajte demo";
