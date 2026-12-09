@@ -2,7 +2,8 @@
   width: min(1120px, calc(100% - 48px));
   margin: 0 auto;
   padding: 100px 0 104px;
-  scroll-margin-top: 100px;
+  /* "Isprobajte demo" jumps here: the heading lands 24px from the top and the start button stays on screen (770px below it). */
+  scroll-margin-top: -76px;
   color: var(--ink, #142038);
 }
 
@@ -58,10 +59,14 @@
 .elapsed { color: #5c6d86; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: 1px; margin-top: -8px; }
 .playback { margin-top: auto; }
 .progress { height: 3px; background: #dce5f8; border-radius: 6px; overflow: hidden; }
-.progress > span { display: block; height: 100%; background: var(--blue, #2159e8); border-radius: inherit; transition: width .1s linear; }
+/* ProgressFill sets scaleX, which the compositor animates; animating width would lay the page out again on every tick. */
+.progress > span { display: block; width: 100%; height: 100%; background: var(--blue, #2159e8); border-radius: inherit; transform: scaleX(0); transform-origin: left; transition: transform .1s linear; }
 .timeLabels { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 12px; color: #5c6d86; margin: 10px 0 18px; font-variant-numeric: tabular-nums; }
-.playButton { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; gap: 10px; border: 0; border-radius: 8px; background: var(--blue, #2159e8); color: white; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .18s, transform .18s; }
-.playButton:hover { background: #164bd1; transform: translateY(-1px); }
+.playButton { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; gap: 10px; border: 0; border-radius: 8px; background: var(--blue, #2159e8); color: white; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 160ms var(--ease-out), transform 160ms var(--ease-out); }
+.playButton:hover { background: #164bd1; }
+@media (hover: hover) and (pointer: fine) {
+  .playButton:hover { transform: translateY(-1px); }
+}
 .playButton:active { transform: translateY(0); }
 .simulationNote { margin: 14px 0 0; text-align: center; color: #5c6d86; font-size: 12px; line-height: 1.5; }
 .transcriptPanel { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid #dfe6f2; }
@@ -77,7 +82,7 @@
 .previewResponse span { height: 5px; width: 5px; background: #9dabc2; border-radius: 50%; }
 .emptyState > p { text-align: center; margin: 34px 0 9px; font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: -.3px; }
 .emptyState > span { font-size: 13px; color: #5c6d86; }
-.message { width: fit-content; max-width: 93%; margin: 0 0 17px; animation: messageIn .25s ease-out; }
+.message { width: fit-content; max-width: 93%; margin: 0 0 17px; animation: messageIn .25s var(--ease-out); }
 .speaker { display: flex; justify-content: space-between; gap: 22px; margin-bottom: 6px; padding: 0 2px; font-size: 12px; font-weight: 650; color: #5c6d86; }
 .speaker > span { font-size: 11px; color: #5c6d86; font-variant-numeric: tabular-nums; font-weight: 400; }
 .message p { font-size: 14px; line-height: 1.7; padding: 12px 15px; margin: 0; border-radius: 3px 10px 10px; }
@@ -85,21 +90,26 @@
 .assistantMessage .speaker { color: var(--blue, #2159e8); }
 .callerMessage { margin-left: auto; }
 .callerMessage p { background: #f5f6f8; color: #536079; border-radius: 10px 3px 10px 10px; }
-.result { display: flex; align-items: flex-start; gap: 10px; padding: 16px 0 0; border-top: 1px solid #e3ebe8; color: #26835c; animation: messageIn .25s ease-out; }
+.result { display: flex; align-items: flex-start; gap: 10px; padding: 16px 0 0; border-top: 1px solid #e3ebe8; color: #26835c; animation: messageIn .25s var(--ease-out); }
 .result > svg { flex-shrink: 0; }
 .result strong { display: block; font-size: 13px; font-weight: 650; line-height: 1.5; }
 .result p { color: #4d6a5b; font-size: 12px; line-height: 1.7; margin: 5px 0 0; }
 .transcriptFooter { display: flex; align-items: center; gap: 8px; height: 48px; margin-top: auto; border-top: 1px solid var(--line, #e6eaf0); padding: 0 24px; color: #5c6d86; font-size: 12px; }
 .transcriptFooter > svg { margin-left: auto; color: #a9b3c5; }
-.footerMark { font-size: 18px; font-weight: 750; color: #7182a0; letter-spacing: -2px; padding-right: 5px; }
+.footerMark { font-size: 18px; font-weight: 750; color: var(--secondary-text, #5c6d86); letter-spacing: -2px; padding-right: 5px; }
 .footerMark > span { color: var(--blue, #2159e8); }
 .disclaimer { font-size: 12px; color: #5c6d86; line-height: 1.8; margin: 16px 0 0; text-align: center; }
 
 @keyframes voiceWave { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
 @keyframes messageIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
+/* Short laptop screens cannot show the heading and the start button together: the jump lands at the industry tabs instead. */
+@media (min-width: 781px) and (max-height: 819px) {
+  .section { scroll-margin-top: -245px; }
+}
+
 @media (max-width: 780px) {
-  .section { padding: 64px 0; }
+  .section { padding: 64px 0; scroll-margin-top: -40px; }
   .sectionHeader { display: block; margin-bottom: 28px; }
   .sectionHeader h2 { letter-spacing: -1.2px; }
   .sectionHeader p { max-width: 290px; font-size: 14px; }
@@ -131,7 +141,8 @@
   .transcriptFooter { padding: 0 16px; font-size: 11px; }
 }
 
+/* Reduced motion: the global rule in globals.css stops animations and keeps only colour and fade transitions. */
 @media (prefers-reduced-motion: reduce) {
-  .section *, .section *::before, .section *::after { animation: none !important; transition: none !important; }
   .playing span { transform: scaleY(.7); }
+  .playButton:hover, .playButton:active { transform: none; }
 }

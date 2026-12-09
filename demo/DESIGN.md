@@ -221,9 +221,9 @@ The blue voice orb is CSS artwork: a circular gradient body, a tilted internal r
 
 Azure buttons carry the principal action; a white variant appears on the azure closing section.
 
-**One Main Action Rule (2026-12-07).** The landing page has one main action, "Isprobajte demo" (to the conversation simulation), with the same words in the header, the hero and the closing section: azure there, white on the azure closing section. Every other link is a text link with an arrow. Links that lead into the product ("Podesite svog asistenta", to onboarding) are azure text links. On screens up to 400 px the header button drops its arrow, and up to 370 px it hides, because the hero shows the same button just below. When public sign-up exists, the main action becomes sign-up everywhere at once. The shared control has a minimum height (44px), while the large action increases it (54px). The header action uses a pill radius. Hover shifts shared buttons upward (2px) and changes their fill; global keyboard focus uses a blue outline (3px) with separation (5px).
+**One Main Action Rule (2026-12-07).** The landing page has one main action, "Isprobajte demo" (to the conversation simulation), with the same words in the header, the hero and the closing section: azure there, white on the azure closing section. Every other link is a text link with an arrow. Links that lead into the product ("Podesite svog asistenta", to onboarding) are azure text links. On screens up to 400 px the header button drops its arrow, and up to 370 px it hides, because the hero shows the same button just below. When public sign-up exists, the main action becomes sign-up everywhere at once. The shared control has a minimum height (44px), while the large action increases it (54px). The header action uses a pill radius. Hover changes the fill of shared buttons and, only for a mouse (`@media (hover: hover) and (pointer: fine)`), shifts them upward (2px); a press sets them back down and scales them to 0.97 (160 ms, `--ease-out`). Global keyboard focus uses a blue outline (3px) with separation (5px).
 
-The simulator's full-width playback button has its own minimum height (48px), smaller upward hover movement (1px), and a pressed state that returns to its starting position. Its label and icon reflect play, pause, resume, or replay.
+The simulator's full-width playback button has its own minimum height (48px), smaller upward hover movement (1px, mouse only), and a pressed state that returns to its starting position. Its label and icon reflect play, pause, resume, or replay.
 
 ### Chips
 
@@ -239,13 +239,19 @@ The knowledge editor uses visible labels, white fields, a thin cool-gray border,
 
 ### Navigation
 
-The landing header combines the lowercase wordmark, compact section links, and a demo action. Mobile navigation opens beneath the header with a bordered white surface; link activation closes it. The dashboard uses vertical icon-and-label buttons on desktop and a horizontal row on mobile, with pale azure selection. The page includes a focus-revealed skip link.
+The landing header combines the lowercase wordmark, compact section links, and a demo action. Section links are plain words: no chevron, because none of them opens a menu. The hero's secondary link "Kako radi?" ends with a down arrow, because it moves down the page (no play icon: there is no video). Mobile navigation opens beneath the header with a bordered white surface, settling in from 8px above with a fade (200 ms, `--ease-out`, `@starting-style`); link activation closes it at once.
+
+**Section jumps (2026-12-09).** The landing header scrolls away with the page, so its anchors use no scroll padding: each section's own top padding is the gap. "Isprobajte demo" lands with the simulator heading 24px from the top and the start button on screen; on desktop screens shorter than 820px, where both cannot fit, it lands at the industry tabs. Recheck the start button's position at 1440x900, 1536x730 and 390x844 whenever the simulator's height changes.
+
+**Tap targets (2026-12-09).** Every link and button on the landing is at least 44px tall on phones. Text links inside a line of text get the height through padding with an equal negative margin (`.human-section > a`, `.footer-brand`, "Na vrh"), so the layout does not move. The dashboard uses vertical icon-and-label buttons on desktop and a horizontal row on mobile, with pale azure selection. The page includes a focus-revealed skip link.
 
 ### Voice Orb and Conversation
 
 The orb floats slowly (7s); its bars move gently (2.2s). The simulator has a separate active waveform (0.85s), a progress indicator, timed messages, and a completion outcome. These animations visualize scripted text; they do not represent captured audio or a live call.
 
-The application disables animations and transitions under `prefers-reduced-motion: reduce`, including smooth scrolling. The transcript uses a polite live region, and FAQ disclosures use native `details` and `summary` elements.
+**Motion (2026-12-09, after the Emil Kowalski review).** Easing comes from two tokens in `globals.css`: `--ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) for things that respond or enter, and `--ease-in-out` (`cubic-bezier(0.77, 0, 0.175, 1)`) for things that move on screen; no built-in `ease` on movement. UI motion stays under 300 ms: press 160 ms, menu and FAQ 200 ms, transcript messages 250 ms. Animate `transform` and `opacity` only; progress bars are full-width fills scaled with `scaleX` (`components/ProgressFill.tsx`), never animated widths. Movement on hover is for a mouse only. FAQ answers open with a 200 ms height and fade where the browser can animate to an automatic height (`interpolate-size`, `::details-content`) and open at once elsewhere. High-frequency workspace navigation does not animate.
+
+Under `prefers-reduced-motion: reduce` nothing moves: keyframe animations stop, smooth scrolling is off, transforms no longer transition and hover or press shifts are removed, but colour and fade transitions stay so state changes remain visible. The transcript uses a polite live region, and FAQ disclosures use native `details` and `summary` elements.
 
 ## Application screens (M2)
 

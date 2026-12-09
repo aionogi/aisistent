@@ -14,6 +14,7 @@ Latest checkpoint (2026-12-07): the user pulled `main` and applied migrations 00
   - named border colors.
 
   The rules are in `demo/DESIGN.md`. Proposal 6 (social image and legal footer links) waits for the legal texts. Ask before other design changes.
+- after the impeccable critique of 2026-12-08, the user approved the quick fixes on 2026-12-09 (the demo jump, icons, contrast, 44 px tap targets, motion tokens and reduced motion; `DESIGN.md` "Motion", "Section jumps", "Tap targets"). The hero (F1), copy (F5–F7, F12) and the empty demo workspace (F9) wait for the user's choice; see the newest `docs/HANDOFF.md` record.
 
 Latest checkpoint (2026-12-01, M4 telephony step 1, voice test call): owners and admins talk to their assistant by voice from the browser ("Probni poziv", `/org/<id>/assistant/call/`). Migration 0013 (`app.voice_sessions`, channel `test_call`), `lib/voice/`, endpoints `app/api/voice/session/` and `/finish/` behind `VOICE_AGENT_SECRET`, and a separate worker in `voice/` (LiveKit Agents 1.10.0, Soniox or Deepgram, Claude, Azure `sr-Latn-RS-SophieNeural`, its own `npm run typecheck` and `npm test`). Audio is never recorded (`record: false`, no Egress); only the transcript is stored. Off until the user creates LiveKit Cloud, Soniox and Azure accounts, sets the Vercel variables and runs the worker on their computer (runbook "Voice test call (LiveKit)", risk R25). No real call has been made yet. Step 2 (a +381 number through SIP) needs a company.
 

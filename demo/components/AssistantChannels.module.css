@@ -14,7 +14,10 @@
   transition: border-color .2s, box-shadow .2s;
 }
 a.card:hover { border-color: #c9d6ee; box-shadow: 0 10px 28px -18px #1d4b9640; }
-a.card:hover .arrow { transform: translateX(3px); color: var(--blue, #2159e8); }
+a.card:hover .arrow { color: var(--blue, #2159e8); }
+@media (hover: hover) and (pointer: fine) {
+  a.card:hover .arrow { transform: translateX(3px); }
+}
 .planned { background: #fcfdff; }
 
 .icon { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 11px; border: 1px solid transparent; }
@@ -26,10 +29,10 @@ a.card:hover .arrow { transform: translateX(3px); color: var(--blue, #2159e8); }
 .text { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 3px; }
 .label { font-size: 14px; font-weight: 700; letter-spacing: -.01em; line-height: 1.35; }
 .meta { font-size: 12px; color: var(--secondary-text, #5c6d86); }
-.arrow { flex-shrink: 0; color: var(--ink, #142038); transition: transform .2s, color .2s; }
+.arrow { flex-shrink: 0; color: var(--ink, #142038); transition: transform 200ms var(--ease-out), color .2s; }
 .soon { padding: 1px 7px; border: 1px solid var(--line, #e6eaf0); border-radius: 999px; background: var(--surface, #f5f7fb); color: var(--secondary-text, #5c6d86); font-size: 11px; font-weight: 700; }
 
-.transcriptLink { display: inline-block; margin-top: 22px; padding: 10px 4px; font-size: 13px; color: var(--secondary-text, #5c6d86); }
+.transcriptLink { display: inline-block; margin-top: 19px; margin-bottom: -3px; padding: 13px 4px; font-size: 13px; color: var(--secondary-text, #5c6d86); }
 .transcriptLink:hover { color: var(--blue, #2159e8); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 960px) {
@@ -46,5 +49,5 @@ a.card:hover .arrow { transform: translateX(3px); color: var(--blue, #2159e8); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card, .arrow { transition: none; }
+  a.card:hover .arrow { transform: none; }
 }

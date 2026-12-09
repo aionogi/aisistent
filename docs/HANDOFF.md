@@ -1,8 +1,18 @@
 # Development handoff
 
-Updated: 2026-12-07.
+Updated: 2026-12-09.
 
 ## Current objective
+
+**Design critique and quick fixes (2026-12-09):**
+- **The critique.** At the user's request: an impeccable critique of the site, with the Emil Kowalski animation skills and the taste skill. The landing scored 26/36 on Nielsen's heuristics (72 %, "Good"), with findings F1–F16.
+- **Quick fixes applied.** The user approved the fixes that keep the look: the demo jump (F2), the misleading icons (F3, F4), contrast, 44 px tap targets on phones, and the motion fixes. See "Quick design fixes from the critique" below.
+- **Next: the hero (F1).** It waits for the user's choice of direction, from these options:
+  - a short call simulation with the request it creates;
+  - a "missed call → request for the team" card;
+  - keep the orb, calmer.
+
+  The copy (F5–F7, F12) and the empty demo workspace (F9) also wait for the user.
 
 **Where we stopped (2026-12-07):**
 - **Main is current on the user's computer.** PR [aionogi/aisistent#9](https://github.com/aionogi/aisistent/pull/9) (voice test call) is merged. The user pulled `main` and ran `npm run migrate:supabase`, which applied migrations 0012 and 0013 on Supabase.
@@ -394,6 +404,70 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Quick design fixes from the critique (2026-12-09)
+
+**Why.** On 2026-12-08 the user asked for an impeccable critique of the site, with the Emil Kowalski animation skills and the taste skill, and for no changes until they had seen it. The report scored the landing 26/36 on Nielsen's heuristics (72 %, "Good"), and listed findings F1–F16. The user then accepted the recommendation: first the quick fixes that keep the look (option "1b"), then the hero (F1) once they choose its direction.
+
+**What changed:**
+
+- **F2, the demo jump.** "Isprobajte demo" used to land with about 200 px of the previous section on screen and the start button below the fold, because two offsets added up (`scroll-padding-top: 108px` and the simulator's `scroll-margin-top: 100px`; the landing header is not sticky).
+  - Now the landing uses no scroll padding (`html:has(.site-header)`). Other pages keep 108 px.
+  - The simulator heading lands 24 px from the top, with the start button on screen.
+  - On desktop screens shorter than 820 px the jump lands at the industry tabs.
+- **F3 and F4, misleading icons.** "Za vaš posao" lost its chevron (it opens no menu). "Kako radi?" lost its play icon (there is no video) and ends with a down arrow.
+- **Contrast.** The "ai" mark in the simulator's transcript footer went from `#7182a0` (3.9:1) to `--secondary-text` (5.3:1).
+- **Tap targets.** Every landing link and button is at least 44 px tall on phones:
+  - the logo and the header button;
+  - "Kako radi?";
+  - "Pogledajte primer razgovora sa transkriptom";
+  - the dashboard preview's tabs;
+  - "Pogledajte primer";
+  - the footer links, logo and "Na vrh".
+
+  Links inside text get the height from padding with an equal negative margin, so the layout does not move. The phone footer's links are now centred like the rest of the footer.
+- **Motion (Emil Kowalski's review):**
+  - easing tokens `--ease-out` and `--ease-in-out`;
+  - hover lifts only for a mouse;
+  - a press state on buttons (`scale(0.97)`, 160 ms);
+  - progress bars scale with `scaleX` instead of animating `width` (`ProgressFill`, also the workspace setup bar);
+  - the phone menu settles in over 200 ms (`@starting-style`);
+  - FAQ answers open with a 200 ms height and fade where the browser supports `interpolate-size`;
+  - reduced motion now removes movement but keeps colour and fade transitions.
+
+  The rules are in `demo/DESIGN.md` ("Motion", "Section jumps", "Tap targets").
+
+**Checks:**
+
+- `npm run typecheck`, `npm test` 306/306 and `npm run test:e2e` 36/36 (database and HTTP suites as the unprivileged `nobody` user, the HTTP suite from a writable copy), and `npm run build`.
+- **The demo jump** was measured with Playwright at 1440x900, 1280x820, 1536x730, 1366x650, 1024x768, 800x1000, 390x844 and 360x740. On every size the start button is fully on screen after the jump; the other section headings land 65–110 px from the top.
+- **Tap targets:** none under 44 px on the landing at 390 and 320 px.
+- **impeccable detector:** home 16 → 15 at 1440 and 24 → 23 at 390; the low-contrast finding is gone. What remains is 10 px text and nested cards inside the illustrations.
+- **Lighthouse (mobile home):**
+  - accessibility, best practices and SEO are 100/100/60;
+  - performance was 93–97 over three runs (99 before); LCP 1.1 s and CLS 0.025 did not change;
+  - the difference is total blocking time, which varies in this container, and the change adds no JavaScript.
+- **Motion in the browser:**
+  - the simulation's progress bar reads `matrix(0.16, …)` mid-call;
+  - the workspace setup bar is `scaleX(0)` when empty and full width when complete;
+  - the phone menu is at opacity 0.6 and −3 px 40 ms after opening, and settled by 440 ms;
+  - an FAQ answer is mid-height 60 ms after opening;
+  - with reduced motion the orb has no animation, and buttons transition only colours, fades and shadows.
+- No console errors on the home page.
+- **taste-skill checker** (`--quick`, 1440 and 390): 92 FAIL and 47 WARN before, 90 FAIL and 32 WARN after. Every tap-size finding is gone (2 FAIL, 15 WARN), and one centre-axis finding (the footer links). Most of the rest are that skill's own layout rules, which the report did not recommend (sections exactly one or two screens tall, 7:1 body text), or focus findings checked by hand as false: the focus ring is visible.
+
+**Not done (waiting for the user's choice):**
+
+- F1, the hero, and with it the orb's endless float (taste and WCAG 2.2.2 want a pause or a stop), the tilted chips (F14) and the chip covering the caption on phones.
+- F5–F7 and F12, the copy.
+- F8, the 5 onboarding steps against "0 od 4".
+- F9, the empty demo workspace.
+- F10, F11, F15 and F16.
+- One button look for "Isprobajte demo".
+- Heading sizes by level.
+- 10 px text in the illustrations.
+
+**Not run:** `npm run test:recovery` (no database change); the live site.
 
 ### Legal drafts for the lawyer (2026-12-07)
 

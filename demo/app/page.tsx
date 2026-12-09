@@ -8,14 +8,12 @@ import {
   AudioLines,
   CalendarDays,
   Check,
-  ChevronDown,
   Globe2,
   Headphones,
   Menu,
   MessageCircle,
   Phone,
   PhoneIncoming,
-  Play,
   Plus,
   Sparkles,
   X,
@@ -63,7 +61,7 @@ export default function Home() {
         <nav className={menuOpen ? "desktop-nav nav-open" : "desktop-nav"} id="main-navigation" aria-label="Glavna navigacija">
           <a href="#how-it-works" onClick={closeMenu}>Kako radi</a>
           <a href="#possibilities" onClick={closeMenu}>Mogućnosti</a>
-          <a href="#demo" onClick={closeMenu}>Za vaš posao <ChevronDown size={13} aria-hidden="true" /></a>
+          <a href="#demo" onClick={closeMenu}>Za vaš posao</a>
           <a className="nav-login" href="/app/" onClick={closeMenu}>Prijava</a>
         </nav>
         <div className="header-actions">
@@ -83,7 +81,7 @@ export default function Home() {
             <p>Dok ste vi posvećeni poslu, aisistent je tu za vaše klijente. Pozivi, pitanja i dogovori — sve počinje dobrim razgovorom.</p>
             <div className="hero-actions">
               <a className="button button-blue button-large" href="#demo">Isprobajte demo <ArrowRight size={19} aria-hidden="true" /></a>
-              <a className="text-link" href="#how-it-works"><span className="play-circle"><Play size={12} fill="currentColor" aria-hidden="true" /></span> Kako radi?</a>
+              <a className="text-link" href="#how-it-works">Kako radi? <ArrowDown size={16} aria-hidden="true" /></a>
             </div>
             <div className="hero-note"><Check size={15} aria-hidden="true" /> Bez registracije <span /> Interaktivni demo</div>
           </div>
@@ -196,7 +194,7 @@ export default function Home() {
       </main>
 
       <footer className="site-footer container">
-        <div><a href="#" aria-label="aisistent početna"><Brand /></a><p>Za posao koji ne staje kada telefon zazvoni.</p></div>
+        <div><a className="footer-brand" href="#" aria-label="aisistent početna"><Brand /></a><p>Za posao koji ne staje kada telefon zazvoni.</p></div>
         <nav aria-label="Navigacija u podnožju"><a href="#how-it-works">Kako radi</a><a href="#demo">Isprobajte demo</a><Link href="/workspace/">Demo radni prostor</Link><a href="#questions">Pitanja</a><a href="/app/">Prijava</a></nav>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} aisistent</span><span>Interaktivni prototip · Bez stvarnih poziva i naplate</span><a href="#main">Na vrh <ArrowDown size={13} aria-hidden="true" /></a></div>
       </footer>
