@@ -159,7 +159,7 @@ export default function Home() {
           <div className="workspace-caption"><span><Check size={15} aria-hidden="true" /> Pregled razgovora</span><span><Check size={15} aria-hidden="true" /> Jasni sažeci</span><span><Check size={15} aria-hidden="true" /> Vaša baza znanja</span></div>
           <div className="workspace-cta">
             <Link className="text-link text-link-accent" href="/onboarding/">Podesite svog asistenta <ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link className="text-link" href="/workspace/">Otvorite demo radni prostor <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link className="text-link" href="/workspace/?primer">Otvorite demo radni prostor <ArrowRight size={16} aria-hidden="true" /></Link>
             <p>Primer podataka, bez prijave. Podešavanje se čuva samo u ovoj kartici pregledača.</p>
           </div>
         </section>
