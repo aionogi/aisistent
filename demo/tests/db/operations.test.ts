@@ -6,7 +6,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { createOrganization, provisionUser } from "../../lib/db/repositories.ts";
-import { consumeRateLimit, purgeOperationalData } from "../../lib/operations/store.ts";
+import { consumeRateLimit, purgeExpiredAuditEvents, purgeOperationalData } from "../../lib/operations/store.ts";
 import { startTestDatabase, type TestDatabase } from "./harness.ts";
 
 const run = promisify(execFile);
@@ -126,7 +126,7 @@ test("cleanup command uses the restricted login and emits count-only JSON", asyn
   await db.admin.query("INSERT INTO app.rate_limit_buckets VALUES ($1, 1, now() - interval '1 hour')", [randomBytes(32)]);
   const { stdout, stderr } = await run(process.execPath, ["scripts/operations/cleanup.ts"], { cwd: projectDir, env: { ...process.env, DATABASE_URL: db.appUrl } });
   assert.equal(stderr, "");
-  assert.deepEqual(JSON.parse(stdout), { event: "operations.cleanup", result: "success", passes: 1, reachedPassLimit: false, sessions: 0, invitations: 0, rateLimits: 1, conversations: 0 });
+  assert.deepEqual(JSON.parse(stdout), { event: "operations.cleanup", result: "success", passes: 1, reachedPassLimit: false, sessions: 0, invitations: 0, rateLimits: 1, conversations: 0, auditEvents: 0 });
 });
 
 test("cleanup command rejects owner and missing configuration without exposing credentials", async () => {
@@ -142,4 +142,19 @@ test("cleanup command rejects owner and missing configuration without exposing c
       },
     );
   }
+});
+
+test("activity log events older than 365 days are removed in bounded passes, oldest first", async () => {
+  await db.admin.query("DELETE FROM app.audit_events");
+  await db.admin.query(`INSERT INTO app.audit_events (action, target, result, created_at) VALUES
+    ('test.old', '400', 'success', now() - interval '400 days'), ('test.old', '380', 'success', now() - interval '380 days'),
+    ('test.old', '366', 'success', now() - interval '366 days'), ('test.new', '364', 'success', now() - interval '364 days'), ('test.new', '0', 'success', now())`);
+  const left = async () => (await db.admin.query("SELECT target FROM app.audit_events ORDER BY created_at")).rows.map(({ target }) => target);
+  assert.equal(await purgeExpiredAuditEvents(db.appPool, 2), 2);
+  assert.deepEqual(await left(), ["366", "364", "0"]);
+  assert.equal(await purgeExpiredAuditEvents(db.appPool, 2), 1);
+  assert.equal(await purgeExpiredAuditEvents(db.appPool, 2), 0);
+  assert.deepEqual(await left(), ["364", "0"]);
+  for (const batch of [0, 1001, null]) await assert.rejects(db.appPool.query("SELECT app.purge_expired_audit_events($1)", [batch]), invalidParameter);
+  await assert.rejects(db.appPool.query("DELETE FROM app.audit_events"), /permission denied/);
 });

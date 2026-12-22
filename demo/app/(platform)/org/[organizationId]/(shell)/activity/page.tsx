@@ -18,6 +18,13 @@ const ACTION_LABELS: Record<string, string> = {
   "invitation.accept": "Poziv je prihvaćen",
   "member.role_change": "Uloga je promenjena",
   "member.remove": "Član je uklonjen",
+  "member.leave": "Član je napustio firmu",
+  "organization.export": "Podaci firme su preuzeti",
+  "organization.retention_change": "Rok čuvanja razgovora je promenjen",
+  "conversation.delete": "Razgovor je obrisan",
+  "site_chat.change": "Chat za sajt je promenjen",
+  "request.done": "Zahtev je označen kao urađen",
+  "request.reopen": "Zahtev je ponovo otvoren",
 };
 
 const RESULT_LABELS: Record<string, string> = { success: "Uspešno", denied: "Odbijeno", error: "Greška" };
@@ -41,7 +48,7 @@ export default async function ActivityPage({ params }: PageProps<"/org/[organiza
 
   return (
     <>
-      <PageHeader title="Aktivnost" badge="Podaci firme" description="Poslednjih 100 važnih izmena u firmi: tim, pozivi i podešavanje. Automatsko čuvanje se beleži najviše jednom u 15 minuta po osobi." />
+      <PageHeader title="Aktivnost" badge="Podaci firme" description="Poslednjih 100 važnih izmena u firmi: tim, pozivi i podešavanje. Automatsko čuvanje se beleži najviše jednom u 15 minuta po osobi. Aktivnost se čuva 365 dana." />
       {entries === null ? (
         <Notice tone="info">Aktivnost firme vide vlasnik i administratori.</Notice>
       ) : entries.length === 0 ? (
@@ -56,7 +63,7 @@ export default async function ActivityPage({ params }: PageProps<"/org/[organiza
               {entries.map((entry) => (
                 <tr key={entry.id}>
                   <td className={styles.time}>{timeFormat.format(entry.createdAt)}</td>
-                  <td>{entry.actorName ?? "Nepoznat korisnik"}</td>
+                  <td>{entry.actorName ?? "Nepoznat ili obrisan nalog"}</td>
                   <td>{ACTION_LABELS[entry.action] ?? entry.action}</td>
                   <td>{RESULT_LABELS[entry.result] ?? entry.result}</td>
                 </tr>
