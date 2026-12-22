@@ -2,18 +2,23 @@ import type { Metadata } from "next";
 import { CircleAlert, CircleCheck, LogIn, ShieldCheck } from "lucide-react";
 import AccountFrame from "../../../components/account/AccountFrame";
 import CreateOrganizationForm from "../../../components/account/CreateOrganizationForm";
+import DeleteAccountForm from "../../../components/account/DeleteAccountForm";
 import OrganizationList from "../../../components/account/OrganizationList";
 import SignOutEverywhereForm from "../../../components/account/SignOutEverywhereForm";
 import styles from "../../../components/account/account.module.css";
 import { Notice } from "../../../components/workspace/FormControls";
 import { getCurrentAccount } from "../../../lib/auth/account.ts";
 import { getAuth0, MFA_STEP_UP_PATH, mfaRequired } from "../../../lib/auth/auth0.ts";
+import { deletionPhrase } from "../../../lib/auth/deletion-phrase.ts";
+import { identityDeletionConfig } from "../../../lib/auth/identity-deletion.ts";
+import { listSoleOwnerships } from "../../../lib/db/account-deletion.ts";
 import { withUser } from "../../../lib/db/context.ts";
+import { untilMigrated } from "../../../lib/db/missing-migration.ts";
 import { getPool } from "../../../lib/db/pool.ts";
 import { listMemberships } from "../../../lib/db/repositories.ts";
 import { listMySessions } from "../../../lib/db/sessions.ts";
-import { APP_HOME_PATH } from "../../../lib/workspace/entry.ts";
-import { signOutEverywhereAction } from "./actions.ts";
+import { APP_HOME_PATH, organizationHomePath } from "../../../lib/workspace/entry.ts";
+import { deleteAccountAction, signOutEverywhereAction } from "./actions.ts";
 
 export const metadata: Metadata = { title: "Nalog — aisistent" };
 
@@ -44,6 +49,18 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   }
 
   const account = await getCurrentAccount();
+  if (!account && status === "account-deleted") {
+    // No sign-in button here: the provider's session may still be open, and one click would open a new account.
+    return (
+      <AccountFrame signedIn={false}>
+        <section className={styles.card} aria-labelledby="account-title">
+          <h1 id="account-title">Nalog je obrisan</h1>
+          <p className={styles.lead}>Vaši podaci, članstva u firmama i sve prijave su trajno obrisani iz aplikacije. Ostaje još da se u ovom pregledaču odjavite i kod servisa za prijavu.</p>
+          <a href="/auth/logout" className={styles.primaryLink}>Završi odjavu</a>
+        </section>
+      </AccountFrame>
+    );
+  }
   if (!account) {
     return (
       <AccountFrame signedIn={false}>
@@ -59,6 +76,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
 
   const memberships = await listMemberships(getPool()!, account.userId);
   const sessions = await withUser(getPool()!, account.userId, (client) => listMySessions(client));
+  // Null until migration 0014 is applied: the page then has no deletion section.
+  const soleOwnerships = await untilMigrated(withUser(getPool()!, account.userId, (client) => listSoleOwnerships(client)), null);
   const needsMfa = mfaRequired() && !account.mfa;
 
   return (
@@ -115,6 +134,35 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         <p className={styles.note}>Ako ne prepoznajete neku prijavu ili ste izgubili uređaj, odjavite se sa svih uređaja, pa se ponovo prijavite ovde. Ako sumnjate da je neko saznao vašu lozinku, promenite je. Ne čuvamo podatke o uređaju ni lokaciji, samo vreme prijave.</p>
         <SignOutEverywhereForm action={signOutEverywhereAction} />
       </section>
+
+      {soleOwnerships && <section className={`${styles.card} ${styles.dangerCard}`} aria-labelledby="delete-title">
+        <h2 id="delete-title">Brisanje naloga</h2>
+        <p className={styles.lead}>
+          Trajno briše vaše ime, email adresu, članstva u firmama i sve prijave. {identityDeletionConfig() ? "Briše se i vaša prijava kod servisa Auth0." : "Prijava kod servisa Auth0 briše se naknadno."} Ono što ste uneli u firme ostaje tim firmama, bez vašeg imena. Ovo ne može da se poništi.
+        </p>
+        {soleOwnerships.length > 0 ? (
+          <>
+            <Notice tone="warning">Nalog još ne može da se obriše, jer ste jedini vlasnik {soleOwnerships.length === 1 ? "ove firme. Postavite drugog vlasnika na stranici Tim ili je obrišite na stranici Firma." : "ovih firmi. Svakoj postavite drugog vlasnika na stranici Tim ili je obrišite na stranici Firma."}</Notice>
+            <ul className={styles.organizations}>
+              {soleOwnerships.map(({ organizationId, organizationName }) => (
+                <li key={organizationId} className={styles.blockingOrganization}>
+                  <strong>{organizationName}</strong>
+                  <span className={styles.blockingLinks}>
+                    <a href={`${organizationHomePath(organizationId)}team/`} className={styles.textLink} aria-label={`Tim: ${organizationName}`}>Tim</a>
+                    <a href={`${organizationHomePath(organizationId)}settings/`} className={styles.textLink} aria-label={`Firma: ${organizationName}`}>Firma</a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : needsMfa ? (
+          <Notice tone="warning" action={<a href={MFA_STEP_UP_PATH} className={styles.textLink}>Potvrdi</a>}>
+            Za brisanje naloga potrebna je prijava sa dvofaktorskom potvrdom.
+          </Notice>
+        ) : (
+          <DeleteAccountForm phrase={deletionPhrase(account.email)} action={deleteAccountAction} />
+        )}
+      </section>}
     </AccountFrame>
   );
 }

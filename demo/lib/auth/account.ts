@@ -29,8 +29,13 @@ export async function getCurrentAccount(): Promise<CurrentAccount | null> {
   const emailVerified = user.email_verified === true;
   const name = typeof user.name === "string" ? user.name : null;
   const { rows } = await pool.query<{ id: string | null }>("SELECT app.lookup_user($1) AS id", [user.sub]);
-  // Normally provisioned at sign-in; recreate the record if it is missing (for example after a database reset).
-  const userId = rows[0]?.id ?? (await provisionUser(pool, { subject: user.sub, email: emailVerified ? email : null, displayName: name }));
+  let userId = rows[0]?.id;
+  if (!userId) {
+    // Deleting an account removes its record and sessions together, so a request that began before must not bring the record back.
+    if (!(await auth0.getSession())) return null;
+    // Normally provisioned at sign-in; recreate the record if it is missing (for example after a database reset).
+    userId = await provisionUser(pool, { subject: user.sub, email: emailVerified ? email : null, displayName: name });
+  }
   const amr = Array.isArray(user.amr) ? user.amr : [];
   return { userId, subject: user.sub, name, email, emailVerified, mfa: amr.includes("mfa") };
 }

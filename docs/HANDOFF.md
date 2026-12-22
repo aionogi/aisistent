@@ -4,6 +4,30 @@ Updated: 2026-12-22.
 
 ## Current objective
 
+**Handover to a colleague (2026-12-22).** A colleague takes over the user's part: accounts, dashboards, merges and migrations. This is where things stand and what comes next.
+
+Where we stopped:
+- **Live site:** `https://aisistent-jsxx.vercel.app`, from `main` (PR [aionogi/aisistent#11](https://github.com/aionogi/aisistent/pull/11), the redesign). Supabase has migrations up to 0013.
+- **Waiting on the branch `claude/vigilant-ritchie-jsovjx`, no pull request yet:** account deletion (migration 0014) and a 365-day activity log (migration 0015). See "Account deletion and activity log retention" in the verification record.
+- **Voice test call:** the code is on the live site but off. No provider account exists and no real call has been made.
+- **Legal drafts:** with the user, in `pravni-nacrti.zip`, never in this public repository. Nobody has sent them to a lawyer yet, as far as this record shows.
+
+Access the colleague needs first (the user arranges it): the GitHub repository, the Vercel project `aisistent-jsxx`, the Supabase project, the Auth0 tenant, Sentry, and the Anthropic key's account. For migrations, also the database owner values that `npm run migrate:supabase` reads on a trusted computer (runbook "Migrations"). Keys never go into chat.
+
+Next steps, in order:
+1. **Merge this branch** (ask the agent to open the pull request), then run `git pull`, `npm.cmd ci` and `npm.cmd run migrate:supabase` in `demo/`. Until then the account page hides the deletion section and the cleanup works as before.
+2. **Voice accounts** (runbook "Voice test call (LiveKit)"): LiveKit Cloud (free Build plan), Azure Speech (free F0, EU region), Soniox (a few dollars). Then the five Vercel variables, a redeploy, `voice/.env.local`, and `npm.cmd ci`, `npm.cmd run check`, `npm.cmd start` in `voice/`.
+3. **First real call.** Use your own voice and invented data. Write down how fast the replies come and how well names and numbers are understood. This decides whether step 2 of telephony is worth starting.
+4. **Auth0, one visit for three things:**
+   - an owner still gets the second sign-in step; the factors may have been a trial feature until about 2026-11-19 (R2);
+   - password policy and attack protection (runbook "Auth0 sign-in protection");
+   - the small application that removes deleted people's sign-in (runbook "Account deletion").
+5. **Legal drafts to a lawyer** (R23, R25, R26), together with "Changes since the legal drafts" in [launch-readiness.md](launch-readiness.md).
+
+Before real customers: backups (R7, another person handles them), the lawyer's answers, a company Anthropic account, a paid Vercel plan. A +381 number needs a company. After a pilot: prices and payments (M5), a domain, the public launch.
+
+What the agent can do without accounts: the legal pages once approved, the social image, the sitemap and robots file at launch, and fixes from the first call.
+
 **Design critique and quick fixes (2026-12-09):**
 - **The critique.** At the user's request: an impeccable critique of the site, with the Emil Kowalski animation skills and the taste skill. The landing scored 26/36 on Nielsen's heuristics (72 %, "Good"), with findings F1–F16.
 - **Quick fixes applied.** The user approved the fixes that keep the look: the demo jump (F2), the misleading icons (F3, F4), contrast, 44 px tap targets on phones, and the motion fixes. See "Quick design fixes from the critique" below.
@@ -399,6 +423,29 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Account deletion and activity log retention (2026-12-22)
+
+**Why.** The two gaps in personal data that needed no provider account: a person could not delete their own account, and the activity log was kept forever. The user asked for the first; the second was offered with it.
+
+**Account deletion (migration `0014_account_deletion.sql`):**
+
+- **Page.** "Brisanje naloga" on `/account/`. The person repeats their address. MFA is needed where `AUTH_REQUIRE_MFA` is on, also for members who otherwise never need it, because the deletion cannot be undone.
+- **Only owner.** The only owner of a firm is refused and sees which firms, with links to "Tim" and "Firma". The database checks this after locking the firms, so two owners leaving at once cannot orphan one.
+- **What goes, in one transaction.** The user record, memberships, every session, and accepted invitations (they hold the address). Each firm's log gets `member.leave` without a name, and one `account.delete` event keeps only the deleted random id, so a restore can be reconciled.
+- **What stays.** What the person entered for a firm, with no link to them. An unaccepted invitation to their address stays until it expires (7 days).
+- **The sign-in at Auth0.** The identity waits in `app.identity_deletions`. `lib/auth/identity-deletion.ts` removes it after the response, and the daily job retries. Off until a separate Auth0 application is configured (runbook "Account deletion"); until then it stays queued, and the page says it is deleted later. A person who signs in again gets a new empty account and keeps the identity.
+- **Race fixed.** `getCurrentAccount()` recreates a missing user record. It now reads the session again first, so a request already under way cannot bring a deleted account back.
+
+**Activity log (migration `0015_audit_retention.sql`):** the daily cleanup removes events older than 365 days. The activity page says so, and names every action in Serbian (several showed their code before). The period is the agent's proposal, for the user and the lawyer to confirm.
+
+**Before the migrations are applied** (Vercel deploys a merge at once): the page has no deletion section and the cleanup answers 200 (`lib/db/missing-migration.ts`). Checked by removing both migrations' functions from a running stack.
+
+**Checks, all local:** typecheck; 182 unit, 138 database, 37 HTTP and 11 recovery tests (PostgreSQL 17.12 client tools); the voice worker's typecheck and 17 tests. In a browser at 1440, 390 and 320 px: no horizontal overflow and no console errors.
+
+**Not verified:** a deletion against the real Auth0 tenant. Auth0's documentation cannot be reached from here; the address, the encoded id and the token request match Auth0's own SDK (`auth0` 7.11.0). What Auth0 answers for a user who is already gone is not described there; the code accepts any success and 404.
+
+**Dependencies:** `npm audit` reports low and moderate findings in build and utility packages (`minimatch`, `glob`, `semver`), under the CI limit (`high`). Not changed here.
 
 ### Landing rebuild after the critique (2026-12-22)
 

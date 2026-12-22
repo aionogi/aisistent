@@ -68,6 +68,7 @@ Import the GitHub repository with **Root Directory `demo`** (Next.js preset, def
 | `ASSISTANT_MODEL`, `ASSISTANT_DAILY_BUDGET_USD` | Optional: default `claude-haiku-5-5` and `1` (US dollars per UTC day, all firms together) |
 | `ASSISTANT_EFFORT` | Optional: `low`, `medium` (default) or `high`, how much the model thinks before each reply. At `low` Haiku sometimes corrected itself in the visible reply |
 | `VOICE_ENABLED`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `VOICE_AGENT_SECRET` | Optional: see "Voice test call (LiveKit)". The API secret and `VOICE_AGENT_SECRET` are secrets; the test call is off unless `VOICE_ENABLED` is exactly `true`, every value is set and the AI assistant is on. `VOICE_AGENT_NAME` is optional (default `aisistent-voice`) |
+| `AUTH0_MANAGEMENT_CLIENT_ID`, `AUTH0_MANAGEMENT_CLIENT_SECRET` | Optional: see "Account deletion". The secret is a secret; without both, a deleted person's sign-in at Auth0 waits in a queue |
 
 Never set `DATABASE_ADMIN_URL` or `DATABASE_APP_PASSWORD` in Vercel. After saving the variables, **redeploy** (variables apply to new deployments only). In the Auth0 application add `https://<project>.vercel.app/auth/callback` (callback) and `https://<project>.vercel.app/` (logout).
 
@@ -142,7 +143,7 @@ Elsewhere, run `npm run ops:cleanup` from `demo/` with **only the restricted `DA
 
 Inject the connection secret through the scheduler's secret store, never the cron line. This schedule is a proposed staging default and **has not been activated**.
 
-Each pass removes at most 500 expired sessions, 500 expired invitations and 500 expired rate buckets; a run stops after at most 20 passes. Accepted/revoked invitation rows are retained until their original expiry. Member access and audit records remain. Expired or purged links cannot be accepted; a purged link shows “not found” rather than “expired”. There is no general customer-data or audit-retention policy yet.
+Each pass removes at most 500 expired sessions, 500 expired invitations and 500 expired rate buckets; a run stops after at most 20 passes. Accepted/revoked invitation rows are retained until their original expiry. Activity log events are kept for 365 days (migration 0015, reported as `auditEvents`), at most 500 a pass. Member access remains. Expired or purged links cannot be accepted; a purged link shows “not found” rather than “expired”. The Vercel route then also removes waiting Auth0 identities ("Account deletion") and logs `operations.identity_deletion` with counts.
 
 The command prints count-only `operations.cleanup` JSON and exits nonzero on failure. `reachedPassLimit=true` means another run may be needed. Locked rows are skipped and picked up on later runs; a low count alone does not prove an empty backlog. Parallel runs safely skip each other's locked rows. Failed statements roll back their transaction; rerunning is safe. Sign-in no longer performs random cleanup.
 
@@ -201,6 +202,21 @@ exports.onExecutePostLogin = async (event, api) => {
 A QR code or recovery code must never be photographed, sent or stored next to the password. If one was exposed, reset that user's factors in Auth0 (**User Management → Users**, the user, multi-factor section) and enroll again through the step-up link; the exact dashboard label was not confirmed. Turning `AUTH_REQUIRE_MFA` off again restores password-only editing at once, so a factor problem never locks owners out of their data.
 
 Auth0's pricing lists MFA factors as not available on the Free plan, and a new tenant gets a trial of paid features. The docs do not say whether one-time passwords keep working when the trial ends. Before relying on the requirement after the trial, check the factor page or ask Auth0, or move to a paid plan before launch. If factors stop, only the step-up sign-in is affected: the Action acts only when the app asks for MFA.
+
+## Account deletion
+
+People delete their own account on `/account/` ("Brisanje naloga"): MFA when required, their address repeated, at most 10 attempts an hour. The only owner of a firm must first set another owner or delete the firm. The record, memberships and sessions go at once; what was entered for a firm stays there without the person's name.
+
+The sign-in itself (email, password, second factors) is at Auth0. The app removes it through Auth0's Management API with an application of its own, so the application people sign in with never gets that permission:
+
+1. Auth0, **Applications → Applications → Create Application**: name `aisistent brisanje naloga`, type **Machine to Machine**.
+2. Authorize it for **Auth0 Management API** and select only `delete:users`. Clear everything else.
+3. In Vercel, Production only: `AUTH0_MANAGEMENT_CLIENT_ID` and `AUTH0_MANAGEMENT_CLIENT_SECRET` from its settings. Redeploy. The values never go into chat.
+4. Check with a test account: sign up with a second address of yours, delete the account, and see that the user is gone from **User Management → Users**. Record the result in `docs/HANDOFF.md`.
+
+The dashboard's names are from memory (2026-12-22), because Auth0's documentation could not be reached; follow the closest match. `AUTH0_DOMAIN` must stay the tenant's own address (`….eu.auth0.com`): with a custom domain, the API's audience is still the tenant's address, and `lib/auth/identity-deletion.ts` would need a separate setting.
+
+Until this is set up, or when Auth0 fails, identities wait in `app.identity_deletions` and the daily job tries again: `identitiesWaiting` in its log should return to 0. `credentials_rejected` in the logs means a wrong secret or a missing permission. Without the setup, delete the user by hand in Auth0 when someone asks.
 
 ## Auth0 sign-in protection
 
@@ -407,6 +423,7 @@ For each drill:
 4. Check `schema_migrations` checksums against the matching source release before applying later migrations. Verify tables, indexes, functions, RLS policies and grants. `aisistent_app` must be non-owner and unable to bypass RLS or assume the owner role.
 5. Remove restored login sessions and invitations in the isolated target before enabling traffic, and generate fresh application/identity secrets. Restoring old sessions could revive a session revoked after the backup. Use test identities and synthetic organization records for the drill.
 6. Reconcile membership removals, role changes and identity revocations made **after** the snapshot against an authoritative source outside that backup before reopening traffic. Session/invitation invalidation does not reconcile restored membership rights. Then connect a separate test app to the restored target. Verify two organizations cannot cross-read/write, removed members remain denied, configuration and knowledge agree with the snapshot, and fresh sign-in plus save works. Record row counts/checksums without copying customer content into logs. Also reapply organization deletions and departures made after the snapshot: `organization.delete` events (no organization, target = the deleted id) and `member.leave` events in the live database, if it is still readable, or in another authoritative record. A restore must not bring a deleted organization back.
+   Reapply account deletions too: each `account.delete` event has no organization or actor, and its target is the deleted user's id. In the restored copy, make sure every firm keeps an owner, then run `app.delete_account()` as that user, in one transaction with `app.user_id` set to the id.
    Reapply manual conversation deletions (`conversation.delete`) as well, using the authoritative event's target ID. A restored transcript must not undo a deletion request. The drill warns by action count; an operator still reconciles actual targets, including changes committed after the drill's final query, while writes are stopped for cutover.
 7. Once files exist, separately restore an object snapshot and reconcile authorized object references and actual file bytes. This is not implemented yet.
 8. Record finish time, observed data loss, recovery duration, failures and accountable owner. Destroy the isolated environment through the approved provider procedure after retaining sanitized evidence. Only then mark the drill passed.

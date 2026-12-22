@@ -16,7 +16,7 @@ export async function consumeRateLimit(pool: Pool, key: Buffer, limit: number, w
   return { allowed: row.allowed, retryAfterSeconds: row.retry_after_seconds };
 }
 
-/** A bounded pass; active data and the durable audit trail are preserved. */
+/** A bounded pass; active data and the activity log are preserved. */
 export async function purgeOperationalData(pool: Pool, batchSize = 500): Promise<CleanupCounts> {
   const { rows } = await pool.query<{ sessions: number; invitations: number; rate_limits: number }>(
     "SELECT sessions, invitations, rate_limits FROM app.purge_operational_data($1)",
@@ -34,5 +34,13 @@ export async function purgeExpiredConversations(pool: Pool, batchSize = 500): Pr
   const { rows } = await pool.query<{ removed: number }>("SELECT app.purge_expired_conversations($1) AS removed", [batchSize]);
   const removed = rows[0]?.removed;
   if (!Number.isInteger(removed) || removed < 0 || removed > batchSize) throw new Error("Invalid conversation cleanup result.");
+  return removed;
+}
+
+/** One bounded pass over activity log events older than 365 days (migration 0015). */
+export async function purgeExpiredAuditEvents(pool: Pool, batchSize = 500): Promise<number> {
+  const { rows } = await pool.query<{ removed: number }>("SELECT app.purge_expired_audit_events($1) AS removed", [batchSize]);
+  const removed = rows[0]?.removed;
+  if (!Number.isInteger(removed) || removed < 0 || removed > batchSize) throw new Error("Invalid activity cleanup result.");
   return removed;
 }

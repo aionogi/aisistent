@@ -13,12 +13,16 @@ export type MockUser = { sub: string; email: string; name: string; emailVerified
 export const TEST_VOICE = { url: "ws://127.0.0.1:7880", apiKey: "test-livekit-key", apiSecret: "test-livekit-secret-0123456789abcdef0123", agentSecret: "test-voice-agent-secret-0123456789abcdef" } as const;
 export const TEST_ASSISTANT_KEY = "test-only-anthropic-key";
 export const DEFAULT_MOCK_USER: MockUser = { sub: "mock|ana", email: "ana@example.test", name: "Ana Test", emailVerified: true, mfa: true };
+/** The machine-to-machine application that may only delete identities. */
+export const TEST_MANAGEMENT = { clientId: "local-management-client", clientSecret: "local-management-secret" } as const;
 export const TEST_EMAIL_TOKEN = "lm_test_only_token";
 
 export type LocalAuthStack = {
   appUrl: string;
   issuerUrl: string;
   db: TestDatabase;
+  /** Identities the app asked the mock provider to delete (Auth0 Management API). */
+  deletedIdentities: string[];
   /** The identity the mock provider issues on the next sign-in. */
   user: MockUser;
   stop: () => Promise<void>;
@@ -45,7 +49,7 @@ async function waitForHttp(url: string, server: ChildProcess, timeoutMs: number)
  * `next dev` configured for both. Development only — the Auth0 SDK refuses
  * the insecure (http) provider when NODE_ENV is production.
  */
-export async function startLocalAuthStack(options: { appPort: number; issuerPort: number; user?: MockUser; quiet?: boolean; cronSecret?: string; sentryDsn?: string; emailApiUrl?: string; assistantApiUrl?: string; voice?: boolean }): Promise<LocalAuthStack> {
+export async function startLocalAuthStack(options: { appPort: number; issuerPort: number; user?: MockUser; quiet?: boolean; cronSecret?: string; sentryDsn?: string; emailApiUrl?: string; assistantApiUrl?: string; voice?: boolean; deletableIdentities?: string[] }): Promise<LocalAuthStack> {
   const db = await startTestDatabase();
   const user: MockUser = { ...(options.user ?? DEFAULT_MOCK_USER) };
 
@@ -75,6 +79,22 @@ export async function startLocalAuthStack(options: { appPort: number; issuerPort
       sid: `mock-session-${randomBytes(6).toString("hex")}`,
     });
   });
+  // Auth0's Management API: a token for the separate application, then deletion
+  // of the listed identities. The mock answers 404 for any other address.
+  const deletedIdentities: string[] = [];
+  const managementToken = randomBytes(16).toString("hex");
+  issuer.service.addRoute("POST", "/oauth/token", (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const allowed = body.grant_type === "client_credentials" && body.client_id === TEST_MANAGEMENT.clientId && body.client_secret === TEST_MANAGEMENT.clientSecret && String(body.audience).endsWith("/api/v2/");
+    res.writeHead(allowed ? 200 : 401, { "content-type": "application/json" }).end(JSON.stringify(allowed ? { access_token: managementToken, token_type: "Bearer" } : {}));
+  });
+  for (const subject of options.deletableIdentities ?? []) {
+    issuer.service.addRoute("DELETE", `/api/v2/users/${encodeURIComponent(subject)}`, (req, res) => {
+      const allowed = req.headers.authorization === `Bearer ${managementToken}`;
+      if (allowed) deletedIdentities.push(subject);
+      res.writeHead(allowed ? 204 : 401).end();
+    });
+  }
   await issuer.start(options.issuerPort, "localhost");
   const issuerUrl = issuer.issuer.url!;
 
@@ -96,6 +116,7 @@ export async function startLocalAuthStack(options: { appPort: number; issuerPort
       CRON_SECRET: options.cronSecret ?? randomBytes(32).toString("hex"),
       // No ingress in this local stack: requests deliberately share the fallback bucket.
       RATE_LIMIT_IP_HEADER: "",
+      ...(options.deletableIdentities ? { AUTH0_MANAGEMENT_CLIENT_ID: TEST_MANAGEMENT.clientId, AUTH0_MANAGEMENT_CLIENT_SECRET: TEST_MANAGEMENT.clientSecret } : {}),
       ...(options.sentryDsn ? { NEXT_PUBLIC_SENTRY_DSN: options.sentryDsn } : {}),
       ...(options.emailApiUrl ? { LETTERMINT_API_URL: options.emailApiUrl, LETTERMINT_API_TOKEN: TEST_EMAIL_TOKEN, EMAIL_FROM: "aisistent <pozivi@example.test>" } : {}),
       // A mock Messages API (tests/support/mock-anthropic.ts); never a real key.
@@ -111,6 +132,7 @@ export async function startLocalAuthStack(options: { appPort: number; issuerPort
     appUrl,
     issuerUrl,
     db,
+    deletedIdentities,
     user,
     stop: async () => {
       const exited = new Promise((resolve) => next.once("exit", resolve));
