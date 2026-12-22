@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { BookOpen, Bot, Building2, Check, ChevronsUpDown, Globe, History, LayoutDashboard, LogOut, MessageSquare, Plus, RotateCcw, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { organizationHomePath } from "../../lib/workspace/entry.ts";
-import { completedStepCount, EDITABLE_STEP_COUNT, onboardingStartHref } from "../../lib/workspace/steps";
+import { completedStepCount, onboardingStartHref, STEPS } from "../../lib/workspace/steps";
 import { INDUSTRY_LABELS } from "../../lib/workspace/templates";
 import Brand from "../Brand";
 import ProgressFill from "../ProgressFill";
@@ -96,8 +96,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
         {ready && !draft.onboardingCompleted && !readOnly && (
           <Link href={onboardingStartHref(environment.onboardingBasePath)} className={styles.setupCard}>
             <span className={styles.setupTitle}>Podešavanje asistenta</span>
-            <span className={styles.setupMeta}>{completed} od {EDITABLE_STEP_COUNT} koraka</span>
-            <span className={styles.setupBar} aria-hidden="true"><ProgressFill fraction={completed / EDITABLE_STEP_COUNT} /></span>
+            {/* Out of the onboarding's five steps; the fifth, the review, is done when this card disappears. */}
+            <span className={styles.setupMeta}>{completed} od {STEPS.length} koraka</span>
+            <span className={styles.setupBar} aria-hidden="true"><ProgressFill fraction={completed / STEPS.length} /></span>
             <span className={styles.setupAction}>{completed ? "Nastavi podešavanje" : "Započni podešavanje"}</span>
           </Link>
         )}

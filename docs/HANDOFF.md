@@ -1,8 +1,13 @@
 # Development handoff
 
-Updated: 2026-12-07.
+Updated: 2026-12-22.
 
 ## Current objective
+
+**Design critique and quick fixes (2026-12-09):**
+- **The critique.** At the user's request: an impeccable critique of the site, with the Emil Kowalski animation skills and the taste skill. The landing scored 26/36 on Nielsen's heuristics (72 %, "Good"), with findings F1–F16.
+- **Quick fixes applied.** The user approved the fixes that keep the look: the demo jump (F2), the misleading icons (F3, F4), contrast, 44 px tap targets on phones, and the motion fixes. See "Quick design fixes from the critique" below.
+- **The rest of the critique is applied (2026-12-22).** The user asked for all remaining findings except those that do no good, with efficiency, accessibility, UI/UX standards and fewer template looks as the goals. The landing is rebuilt around the product, and the demo workspace opens with its example. See "Landing rebuild after the critique" below.
 
 **Where we stopped (2026-12-07):**
 - **Main is current on the user's computer.** PR [aionogi/aisistent#9](https://github.com/aionogi/aisistent/pull/9) (voice test call) is merged. The user pulled `main` and ran `npm run migrate:supabase`, which applied migrations 0012 and 0013 on Supabase.
@@ -17,7 +22,16 @@ Updated: 2026-12-07.
   - for public launch: no social preview image, sitemap or robots file (the site is `noindex` on purpose), and no analytics;
   - performance: the content jumps when the workspace and onboarding load (CLS about 0.2).
 - **Design changes (2026-12-07).** After hearing the proposals, the user chose 1–5 and 7, and they are applied (see "Design changes chosen by the user" below). Proposal 6 waits for the legal texts.
+- **Legal drafts (2026-12-07).** At the user's choice, there are Serbian drafts for the lawyer. Since 2026-12-22 the user keeps them outside the repository, which is public:
+  - a data inventory from the code;
+  - a privacy policy;
+  - terms of use;
+  - a data processing agreement;
+  - 18 questions.
+
+  The site shows and links to none of them until the lawyer approves.
 - **User's next steps:**
+  - send the legal drafts (files kept outside the repository) to the lawyer;
   - check the Auth0 settings (runbook "Auth0 sign-in protection");
   - create the voice accounts when the budget allows;
   - find a lawyer for R23, R25 and R26.
@@ -385,6 +399,146 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Landing rebuild after the critique (2026-12-22)
+
+**Why.** The user asked to apply everything left from the critique of 2026-12-08, except what is not needed or would make the site worse. A first version from 2026-12-09 was lost with its container before it was committed; this is the second build of the same plan, committed in parts.
+
+**The landing (`app/page.tsx`, `app/globals.css`):**
+
+- **Hero (F1, F14).** A product card replaces the orb: a short call, then the request it leaves for the team. The assistant says it is an AI and leaves the final confirmation to the salon. The names and the masked number are labeled as invented. The lines rise in once and stop; nothing loops.
+- **Order.** Hero, simulation, how it works, channels, workspace, handoff to the team, questions, closing.
+- **Copy (F5-F7, F12).** Slogans became plain statements of what happens. The FAQ says that the page's conversations are pre-written, that the firm workspace already answers with an AI model in testing, and that phone numbers and voice come later.
+- **Channels.** "Chat za sajt" is "U testiranju"; WhatsApp and email are "Planirano"; the violet accent and the duplicate transcript link are gone.
+- **One system.** One heading pattern, one button shape, the same page edges for every block (1140px), a plain header bar, and a light closing band. `--text` (`#4a5670`, 7.4:1) is the color of paragraphs.
+
+**The demo workspace (F8, F9):**
+
+- `/workspace/?primer`, the landing's link, loads the full example into an empty tab. A started draft is never replaced. Demo only.
+- The sidebar card and the checklist count the same five steps as the onboarding.
+
+**Accessibility, landing and app:**
+
+- The keyboard focus outline was about 2:1 in the app and 2.5-3:1 on the landing. `--focus-ring` is now `#4676ee`, at least 3.7:1 on the light surfaces, and every outline uses it.
+- No text is smaller than 12px in any stylesheet (it was 10-11px in badges, chips and small labels). On 320px phones the onboarding badge wraps, and its exit button is 44px.
+
+**Rejected on purpose:**
+
+- F16, a current-section mark in the header: the header scrolls away with the page.
+- F15, the empty area under the setup panel: one clear task is fine there.
+- The taste skill's own layout rules: a picture and scroll effects in every section, 120px margins, 280 words for the whole page, 7:1 for small notes.
+
+**Checks:**
+
+- `npm run typecheck`; 306/306 (175 unit, 131 database) and 36/36 HTTP tests, as the `nobody` user; `npm run build`.
+- **The demo jump** at the eight sizes of the previous record: the start button is on screen on all of them. The short-screen offset is now -222px.
+- **Tap targets:** none under 44px at 390 and 320px, with the phone menu open. **Keyboard:** every tab stop of the landing is on screen with a 3px outline, at 1440 and 390px.
+- **Overflow and overlap:** none at 320, 360 and 390px on the home page, the onboarding and the demo workspace. No console errors.
+- **Lighthouse 13.7:** desktop 100/100/100/60, mobile 97/100/100/60 (95 in an earlier run; blocking time varies in this container). LCP 1.1 s, CLS 0.006 on mobile. SEO is 60 because of `noindex`, which is intended.
+- **impeccable 4.13.4 on the home page:** 2 findings at 1440 and at 390px (15 and 23 before, with an older version). Both are chat bubbles drawn inside a panel.
+- **taste-skill checker** (the version of 2026-12-22): 44 FAIL and 20 WARN at 1440, 32 and 14 at 390. It has more checks than on 2026-12-09, so the numbers cannot be compared. Three findings were real and are fixed: the focus contrast, a heading cut by the first screen at 1440x900, and a heading on three lines. Its "focus on something you cannot see" findings are false (see Keyboard above). It ran before those fixes and was not repeated.
+
+**Not run:** `npm run test:recovery` (no database change); a screen reader; the live site.
+
+**Next:** proposal 6 (social image, legal footer links) still waits for the lawyer.
+
+### Quick design fixes from the critique (2026-12-09)
+
+**Why.** On 2026-12-08 the user asked for an impeccable critique of the site, with the Emil Kowalski animation skills and the taste skill, and for no changes until they had seen it. The report scored the landing 26/36 on Nielsen's heuristics (72 %, "Good"), and listed findings F1–F16. The user then accepted the recommendation: first the quick fixes that keep the look (option "1b"), then the hero (F1) once they choose its direction.
+
+**What changed:**
+
+- **F2, the demo jump.** "Isprobajte demo" used to land with about 200 px of the previous section on screen and the start button below the fold, because two offsets added up (`scroll-padding-top: 108px` and the simulator's `scroll-margin-top: 100px`; the landing header is not sticky).
+  - Now the landing uses no scroll padding (`html:has(.site-header)`). Other pages keep 108 px.
+  - The simulator heading lands 24 px from the top, with the start button on screen.
+  - On desktop screens shorter than 820 px the jump lands at the industry tabs.
+- **F3 and F4, misleading icons.** "Za vaš posao" lost its chevron (it opens no menu). "Kako radi?" lost its play icon (there is no video) and ends with a down arrow.
+- **Contrast.** The "ai" mark in the simulator's transcript footer went from `#7182a0` (3.9:1) to `--secondary-text` (5.3:1).
+- **Tap targets.** Every landing link and button is at least 44 px tall on phones:
+  - the logo and the header button;
+  - "Kako radi?";
+  - "Pogledajte primer razgovora sa transkriptom";
+  - the dashboard preview's tabs;
+  - "Pogledajte primer";
+  - the footer links, logo and "Na vrh".
+
+  Links inside text get the height from padding with an equal negative margin, so the layout does not move. The phone footer's links are now centred like the rest of the footer.
+- **Motion (Emil Kowalski's review):**
+  - easing tokens `--ease-out` and `--ease-in-out`;
+  - hover lifts only for a mouse;
+  - a press state on buttons (`scale(0.97)`, 160 ms);
+  - progress bars scale with `scaleX` instead of animating `width` (`ProgressFill`, also the workspace setup bar);
+  - the phone menu settles in over 200 ms (`@starting-style`);
+  - FAQ answers open with a 200 ms height and fade where the browser supports `interpolate-size`;
+  - reduced motion now removes movement but keeps colour and fade transitions.
+
+  The rules are in `demo/DESIGN.md` ("Motion", "Section jumps", "Tap targets").
+
+**Checks:**
+
+- `npm run typecheck`, `npm test` 306/306 and `npm run test:e2e` 36/36 (database and HTTP suites as the unprivileged `nobody` user, the HTTP suite from a writable copy), and `npm run build`.
+- **The demo jump** was measured with Playwright at 1440x900, 1280x820, 1536x730, 1366x650, 1024x768, 800x1000, 390x844 and 360x740. On every size the start button is fully on screen after the jump; the other section headings land 65–110 px from the top.
+- **Tap targets:** none under 44 px on the landing at 390 and 320 px.
+- **impeccable detector:** home 16 → 15 at 1440 and 24 → 23 at 390; the low-contrast finding is gone. What remains is 10 px text and nested cards inside the illustrations.
+- **Lighthouse (mobile home):**
+  - accessibility, best practices and SEO are 100/100/60;
+  - performance was 93–97 over three runs (99 before); LCP 1.1 s and CLS 0.025 did not change;
+  - the difference is total blocking time, which varies in this container, and the change adds no JavaScript.
+- **Motion in the browser:**
+  - the simulation's progress bar reads `matrix(0.16, …)` mid-call;
+  - the workspace setup bar is `scaleX(0)` when empty and full width when complete;
+  - the phone menu is at opacity 0.6 and −3 px 40 ms after opening, and settled by 440 ms;
+  - an FAQ answer is mid-height 60 ms after opening;
+  - with reduced motion the orb has no animation, and buttons transition only colours, fades and shadows.
+- No console errors on the home page.
+- **taste-skill checker** (`--quick`, 1440 and 390): 92 FAIL and 47 WARN before, 90 FAIL and 32 WARN after. Every tap-size finding is gone (2 FAIL, 15 WARN), and one centre-axis finding (the footer links). Most of the rest are that skill's own layout rules, which the report did not recommend (sections exactly one or two screens tall, 7:1 body text), or focus findings checked by hand as false: the focus ring is visible.
+
+**Not done (waiting for the user's choice):**
+
+- F1, the hero, and with it the orb's endless float (taste and WCAG 2.2.2 want a pause or a stop), the tilted chips (F14) and the chip covering the caption on phones.
+- F5–F7 and F12, the copy.
+- F8, the 5 onboarding steps against "0 od 4".
+- F9, the empty demo workspace.
+- F10, F11, F15 and F16.
+- One button look for "Isprobajte demo".
+- Heading sizes by level.
+- 10 px text in the illustrations.
+
+**Not run:** `npm run test:recovery` (no database change); the live site.
+
+### Legal drafts for the lawyer (2026-12-07)
+
+**What was written.** At the user's choice (option 1 of the next steps), there are five Serbian drafts and an English README. They were first committed to `docs/legal/` on the working branch, although the repository is public. On 2026-12-22 the user chose to take them out of the repository, and they got the files. `docs/legal/` is now ignored by git. There is no app change.
+
+**After the lawyer approves.** The agent takes the approved texts from the user and:
+- fills in the company data;
+- builds the `/privatnost/` and `/uslovi/` pages;
+- adds links in the footer, the sign-in path, the website chat and the help chat (design proposal 6);
+- records the version and time of acceptance when a firm is created;
+- adds a field for the firm's own privacy notice link in the chat settings.
+
+**The data inventory** was built from:
+- the migrations (every table and column with personal data);
+- the cleanup job and the session lifetimes (3 days, 12 hours of inactivity);
+- the rate-limit keys (HMAC, no addresses);
+- the cookies (`__session`, `__txn_*`, `aisistent_last_org` for 90 days) and browser storage;
+- the chat notices;
+- the risk register and the provider regions in the runbook.
+
+**The legal references** come from a web search on 2026-12-07 and need the lawyer's confirmation:
+- ZZPL Articles 45, 47 and 52;
+- the 2019 country list naming the US only under Privacy Shield;
+- Article 160 of the Law on Electronic Communications (2023) for cookies.
+
+**Gaps found while writing.** They are listed in section 7 of the inventory and are not built:
+- no deletion of a user account;
+- no retention period for the activity log;
+- no record of accepting the terms;
+- no contact address on the company's domain;
+- provider retention periods to confirm;
+- clinics' callers may mention health data, which is a special category (question 8 for the lawyer).
+
+**Checks:** no code changed, so no tests were run.
 
 ### Dependency audit on PR aionogi/aisistent#10 (2026-12-07)
 

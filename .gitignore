@@ -51,3 +51,6 @@ backup-recipient.txt
 .site-publish/
 aisistent-demo.tar.gz
 .impeccable/review/
+
+# Legal drafts for the lawyer: this repository is public, so they stay outside it
+docs/legal/

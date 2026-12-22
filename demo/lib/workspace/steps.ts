@@ -52,5 +52,3 @@ export function blockingStep(step: StepId, draft: WorkspaceDraft): StepDefinitio
 export function completedStepCount(draft: WorkspaceDraft): number {
   return STEPS.filter((step) => step.id !== "review" && isStepComplete(step.id, draft)).length;
 }
-
-export const EDITABLE_STEP_COUNT = STEPS.length - 1;

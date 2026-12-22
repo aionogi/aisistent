@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, BookOpen, Bot, CalendarClock, Check, ChevronRight, Circle, MessageSquare, PhoneOff, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, BookOpen, Bot, CalendarClock, Check, ChevronRight, Circle, ListChecks, MessageSquare, PhoneOff } from "lucide-react";
+import { useEffect, useState } from "react";
 import { buildExampleConversations } from "../../../lib/workspace/conversations";
 import { todayHours } from "../../../lib/workspace/format";
 import { onboardingHref, onboardingStartHref, STEPS } from "../../../lib/workspace/steps";
@@ -16,17 +16,32 @@ import { useWorkspaceEnvironment, workspacePath } from "../WorkspaceEnvironment"
 import styles from "../pages.module.css";
 
 export function SetupChecklist() {
-  const { draft, replaceDraft, setFlash, readOnly } = useDraft();
+  const { draft, replaceDraft, setFlash, readOnly, ready } = useDraft();
   const environment = useWorkspaceEnvironment();
   const isDemo = environment.mode === "demo";
   const [confirmExample, setConfirmExample] = useState(false);
-  const editable = STEPS.filter((step) => step.id !== "review");
   const hasOwnData = !matchesIndustryTemplate(draft);
+  const hasStarted = Boolean(draft.industry);
 
   function loadExample() {
     replaceDraft(createCompleteExample());
     setFlash("Učitan je kompletan primer salona „Studio Mila“. Sve podatke možete menjati.");
   }
+
+  // The landing page's "Otvorite demo radni prostor" (`/workspace/?primer`) promises the example it previews.
+  // It loads only into an empty tab: a draft the visitor started is never replaced. Demo only; real firms start empty.
+  useEffect(() => {
+    if (!isDemo || !ready) return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("primer")) return;
+    params.delete("primer");
+    const query = params.toString();
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+    if (!hasStarted) {
+      replaceDraft(createCompleteExample());
+      setFlash("Učitan je kompletan primer salona „Studio Mila“. Sve podatke možete menjati ili ih obrisati dugmetom „Obriši nacrt“.");
+    }
+  }, [isDemo, ready, hasStarted, replaceDraft, setFlash]);
 
   return (
     <>
@@ -38,7 +53,7 @@ export function SetupChecklist() {
       />
       <section className={styles.setupPanel} aria-labelledby="setup-title">
         <div className={styles.setupIntro}>
-          <h2 id="setup-title" className={styles.setupHeading}><Sparkles size={19} aria-hidden="true" />Podešavanje asistenta</h2>
+          <h2 id="setup-title" className={styles.setupHeading}><ListChecks size={19} aria-hidden="true" />Podešavanje asistenta</h2>
           <p>Delatnost, podaci o poslu, radno vreme i način razgovora. Na kraju pregledate celu konfiguraciju.</p>
           <div className={styles.inlineButtons}>
             {!readOnly && <Link href={onboardingStartHref(environment.onboardingBasePath)} className={styles.primaryLink}>{draft.industry ? "Nastavi podešavanje" : "Započni podešavanje"}<ArrowRight size={16} aria-hidden="true" /></Link>}
@@ -46,12 +61,13 @@ export function SetupChecklist() {
           </div>
         </div>
         <ol className={styles.checklist}>
-          {editable.map((step, index) => {
-            const done = step.id !== "review" && isStepComplete(step.id, draft);
+          {STEPS.map((step, index) => {
+            // The same five steps as the onboarding ("Korak N od 5"); the review is done when the setup is finished.
+            const done = step.id === "review" ? draft.onboardingCompleted : isStepComplete(step.id, draft);
             return (
               <li key={step.id} className={done ? styles.checkDone : undefined}>
                 <span className={styles.checkMarker} aria-hidden="true">{done ? <Check size={14} aria-hidden="true" /> : <Circle size={10} aria-hidden="true" />}</span>
-                <span><strong>{index + 1}. {step.label}</strong><span>{done ? "Spremno" : "Čeka unos"}</span></span>
+                <span><strong>{index + 1}. {step.label}</strong><span>{done ? "Spremno" : step.id === "review" ? "Na kraju podešavanja" : "Čeka unos"}</span></span>
                 {!readOnly && <Link href={onboardingHref(step.id, environment.onboardingBasePath)} className={styles.checkLink} aria-label={`Otvori korak: ${step.label}`}><ChevronRight size={16} aria-hidden="true" /></Link>}
               </li>
             );

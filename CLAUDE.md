@@ -1,7 +1,10 @@
 # Claude handoff
 
 Latest checkpoint (2026-12-07): the user pulled `main` and applied migrations 0012 and 0013 on Supabase. The voice accounts wait for budget ("in the coming days"), so no real call has been made. `docs/launch-readiness.md` is the checklist for real customers and the public launch, and it is to be kept current:
-- the privacy policy, terms and data processing agreement are missing (R26, lawyer);
+- the privacy policy, terms, data processing agreement, data inventory and questions exist only as drafts for the lawyer (2026-12-07, R26). The user keeps them outside the repository, because the repository is public (decision 2026-12-22):
+  - never commit them or their text here; `docs/legal/` is in `.gitignore`;
+  - publish nothing from them before the lawyer approves;
+  - whenever stored data, retention, providers or cookies change, add a line to "Changes since the legal drafts" in `docs/launch-readiness.md`, so the user can pass it on;
 - the Auth0 password and attack-protection settings are for the user to confirm (runbook "Auth0 sign-in protection");
 - the user chose design proposals 1–5 and 7 on 2026-12-07, and they are applied:
   - one main action, "Isprobajte demo";
@@ -12,6 +15,7 @@ Latest checkpoint (2026-12-07): the user pulled `main` and applied migrations 00
   - named border colors.
 
   The rules are in `demo/DESIGN.md`. Proposal 6 (social image and legal footer links) waits for the legal texts. Ask before other design changes.
+- after the impeccable critique of 2026-12-08, the user approved the quick fixes (2026-12-09) and then everything else that helps. Since 2026-12-22 the landing is rebuilt around the product (a hero call that becomes a request, one heading pattern, one button shape, shared 1140px edges), `/workspace/?primer` loads the demo example into an empty tab, no text is under 12px, and `--focus-ring` passes 3:1. The rules are in `demo/DESIGN.md` ("Don't" lists the template patterns to keep out). Commit design work in parts: an uncommitted first version was lost with its container.
 
 Latest checkpoint (2026-12-01, M4 telephony step 1, voice test call): owners and admins talk to their assistant by voice from the browser ("Probni poziv", `/org/<id>/assistant/call/`). Migration 0013 (`app.voice_sessions`, channel `test_call`), `lib/voice/`, endpoints `app/api/voice/session/` and `/finish/` behind `VOICE_AGENT_SECRET`, and a separate worker in `voice/` (LiveKit Agents 1.10.0, Soniox or Deepgram, Claude, Azure `sr-Latn-RS-SophieNeural`, its own `npm run typecheck` and `npm test`). Audio is never recorded (`record: false`, no Egress); only the transcript is stored. Off until the user creates LiveKit Cloud, Soniox and Azure accounts, sets the Vercel variables and runs the worker on their computer (runbook "Voice test call (LiveKit)", risk R25). No real call has been made yet. Step 2 (a +381 number through SIP) needs a company.
 

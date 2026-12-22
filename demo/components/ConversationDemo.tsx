@@ -145,7 +145,7 @@ export default function ConversationDemo() {
     <section id="demo" className={styles.section} aria-labelledby="demo-title">
       <div className={styles.sectionHeader}>
         <div>
-          <h2 id="demo-title">Jedan poziv.<br />Mnogo manje posla.</h2>
+          <h2 id="demo-title">Pogledajte jedan poziv od početka do kraja</h2>
           <p>Izaberite delatnost i pokrenite simulaciju razgovora.</p>
         </div>
         <span className={styles.demoBadge}><span /> Interaktivni demo</span>

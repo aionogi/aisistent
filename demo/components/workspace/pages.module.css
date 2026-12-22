@@ -5,7 +5,7 @@
 .pageHeader > div:first-child { display: grid; gap: 8px; min-width: 0; max-width: 680px; }
 .pageHeader h1 { font-size: clamp(24px, 2.4vw, 30px); line-height: 1.25; font-weight: 700; letter-spacing: -.03em; overflow-wrap: anywhere; }
 .pageHeader p { color: var(--muted); font-size: 14px; line-height: 1.7; }
-.badge { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: 11px; font-weight: 600; color: var(--secondary-text); }
+.badge { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; font-weight: 600; color: var(--secondary-text); }
 .badge > span { width: 5px; height: 5px; border-radius: 50%; background: #6f86ad; }
 .headerActions { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -95,7 +95,7 @@
 .compactPerson { flex: 1; display: grid; gap: 3px; min-width: 0; }
 .compactPerson strong { font-size: 14px; font-weight: 650; }
 .compactPerson > span { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--secondary-text); }
-.chip { display: inline-block; padding: 4px 7px; border-radius: 5px; background: var(--positive-surface); color: #2b7051; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.chip { display: inline-block; padding: 4px 7px; border-radius: 5px; background: var(--positive-surface); color: #2b7051; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .chipPending { background: var(--pending-surface); color: #84561b; }
 
 /* Toolbar, search, and segmented filter */
@@ -110,7 +110,7 @@
 .segmented button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 650; }
 .segmented button:hover { color: var(--ink); }
 .segmented button[aria-pressed="true"] { background: #fff; color: var(--blue); box-shadow: 0 1px 3px #1420381f; }
-.count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #e6ebf3; color: #505e76; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #e6ebf3; color: #505e76; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .segmented button[aria-pressed="true"] .count { background: var(--selected); color: var(--blue); }
 
 /* Conversations */
@@ -124,7 +124,7 @@
 .selectedRow, .selectedRow:hover { background: #f1f5ff; box-shadow: inset 3px 0 0 var(--blue); }
 .selectedRow .initials { background: #dce7ff; color: var(--blue); }
 .rowMeta { display: grid; justify-items: end; gap: 4px; }
-.time { font-size: 11px; color: var(--secondary-text); font-variant-numeric: tabular-nums; }
+.time { font-size: 12px; color: var(--secondary-text); font-variant-numeric: tabular-nums; }
 .conversationDetail { display: grid; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; min-width: 0; scroll-margin-top: 16px; }
 .detailHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .detailHeader h2 { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -.02em; }
@@ -135,7 +135,7 @@
 .requestHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .requestHeader h3 { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 1.4; font-weight: 700; }
 .requestFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
-.requestFields dt { font-size: 11px; font-weight: 700; color: var(--secondary-text); }
+.requestFields dt { font-size: 12px; font-weight: 700; color: var(--secondary-text); }
 .requestFields dd { margin: 2px 0 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 .requestFields a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .requestWide { grid-column: 1 / -1; }
@@ -152,9 +152,9 @@
 .bubble em { color: var(--secondary-text); }
 .assistantBubble { justify-self: start; background: #f1f5ff; border-top-left-radius: 4px; }
 .callerBubble { justify-self: end; background: #fff; border: 1px solid var(--line); border-top-right-radius: 4px; }
-.bubbleSpeaker { font-size: 11px; font-weight: 700; color: #496798; }
+.bubbleSpeaker { font-size: 12px; font-weight: 700; color: #496798; }
 .callerBubble .bubbleSpeaker { color: var(--secondary-text); }
-.bubbleSource { justify-self: start; margin-top: 2px; padding: 2px 6px; border-radius: 4px; background: #fff; color: var(--secondary-text); font-size: 11px; font-weight: 600; }
+.bubbleSource { justify-self: start; margin-top: 2px; padding: 2px 6px; border-radius: 4px; background: #fff; color: var(--secondary-text); font-size: 12px; font-weight: 600; }
 
 /* Assistant reply preview */
 .previewPanel { position: sticky; top: 24px; display: grid; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfe; min-width: 0; }
@@ -164,7 +164,7 @@
 .previewHeader p { font-size: 12px; line-height: 1.5; color: var(--secondary-text); }
 .previewThread { display: grid; gap: 10px; }
 .exchange { display: grid; gap: 8px; }
-.previewNote { font-size: 11px; line-height: 1.6; color: var(--secondary-text); }
+.previewNote { font-size: 12px; line-height: 1.6; color: var(--secondary-text); }
 
 /* Review summary */
 .summaryGrid { display: grid; gap: 12px; }
@@ -197,7 +197,7 @@
 .tabs button[aria-selected="true"] { color: var(--blue); }
 .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); }
 .tabs button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
-.tabBadge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger-surface); color: var(--danger); font-size: 11px; }
+.tabBadge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger-surface); color: var(--danger); font-size: 12px; }
 .tabPanel { display: grid; gap: 28px; padding: 24px; }
 .tabPanel:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; border-radius: 0 0 14px 14px; }
 
