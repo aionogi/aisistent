@@ -1,5 +1,6 @@
 .section {
-  width: min(1120px, calc(100% - 48px));
+  /* Same edges as the page container in globals.css. */
+  width: min(1140px, calc(100% - 64px));
   margin: 0 auto;
   padding: 100px 0 104px;
   /* "Isprobajte demo" jumps here: the heading lands 24px from the top and the start button stays on screen (770px below it). */
@@ -8,8 +9,8 @@
 }
 
 .sectionHeader { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 36px; }
-.sectionHeader h2 { margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.18; letter-spacing: -1.8px; font-weight: 650; }
-.sectionHeader p { margin: 20px 0 0; font-size: 15px; line-height: 1.7; color: var(--muted, #62708a); }
+.sectionHeader h2 { margin: 0; max-width: 18ch; }
+.sectionHeader p { margin: 16px 0 0; font-size: 16px; line-height: 1.7; color: var(--text); }
 .demoBadge { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: var(--muted, #62708a); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .demoBadge > span { width: 7px; height: 7px; background: var(--blue, #2159e8); border-radius: 50%; box-shadow: 0 0 0 4px #edf2ff; }
 .tabs { display: flex; gap: 8px; margin-bottom: 24px; }
@@ -21,7 +22,7 @@
 .callPanel { padding: 32px 36px 28px; background: #f1f5ff; display: flex; flex-direction: column; min-width: 0; }
 .businessHeader { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #5c6d86; font-weight: 550; }
 .businessIcon { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid #dbe5fb; border-radius: 12px; color: var(--blue, #2159e8); background: #fff; }
-.callPanel h3 { font-size: clamp(25px, 2.8vw, 34px); font-weight: 650; line-height: 1.25; letter-spacing: -1px; margin: 24px 0 12px; }
+.callPanel h3 { font-size: 24px; font-weight: 650; line-height: 1.25; letter-spacing: -.03em; margin: 22px 0 10px; }
 .businessDescription { font-size: 14px; line-height: 1.75; color: var(--muted, #62708a); max-width: 330px; margin: 0; min-height: 50px; }
 .callVisualization { display: flex; flex-direction: column; align-items: center; padding: 34px 0 26px; gap: 18px; }
 .phoneCircle { width: 60px; height: 60px; display: grid; place-items: center; color: var(--blue, #2159e8); background: white; border: 1px solid #e0e8f8; border-radius: 50%; box-shadow: 0 0 0 10px #e8eeff; transition: box-shadow .25s; }
@@ -73,18 +74,18 @@
 .transcriptHeader { height: 64px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line, #e6eaf0); padding: 0 28px; font-size: 12px; font-weight: 600; }
 .transcriptHeader > span:first-child { display: flex; align-items: center; gap: 9px; }
 .transcriptHeader svg { color: #6c7d98; }
-.transcriptStatus { color: #5c6d86; font-size: 11px; font-weight: 500; padding: 5px 8px; background: #f5f7fb; border-radius: 4px; }
+.transcriptStatus { color: #5c6d86; font-size: 12px; font-weight: 500; padding: 5px 8px; background: #f5f7fb; border-radius: 4px; }
 .transcript { height: 452px; flex: 1; padding: 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #dbe2ee transparent; overscroll-behavior: contain; }
 .emptyState { height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; padding-bottom: 14px; }
-.previewBubble { background: #f1f5ff; border: 1px solid #e4ebfb; border-radius: 14px 14px 14px 3px; padding: 19px 24px 14px; align-self: center; font-size: 16px; letter-spacing: -.25px; line-height: 1.65; color: #3f547c; transform: translateX(-22px) rotate(-3deg); }
-.previewBubble > span { display: flex; align-items: center; justify-content: space-between; color: #496798; font-size: 11px; letter-spacing: 0; margin-top: 10px; }
-.previewResponse { display: flex; align-items: center; gap: 5px; background: white; border: 1px solid #e5e9f0; border-radius: 12px 12px 3px 12px; padding: 17px 21px; margin-top: 4px; transform: translateX(87px) rotate(3deg); }
+.previewBubble { background: #f1f5ff; border: 1px solid #e4ebfb; border-radius: 14px 14px 14px 3px; padding: 19px 24px 14px; align-self: center; font-size: 16px; letter-spacing: -.25px; line-height: 1.65; color: #3f547c; transform: translateX(-22px); }
+.previewBubble > span { display: flex; align-items: center; justify-content: space-between; color: #496798; font-size: 12px; letter-spacing: 0; margin-top: 10px; }
+.previewResponse { display: flex; align-items: center; gap: 5px; background: white; border: 1px solid #e5e9f0; border-radius: 12px 12px 3px 12px; padding: 17px 21px; margin-top: 4px; transform: translateX(87px); }
 .previewResponse span { height: 5px; width: 5px; background: #9dabc2; border-radius: 50%; }
 .emptyState > p { text-align: center; margin: 34px 0 9px; font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: -.3px; }
 .emptyState > span { font-size: 13px; color: #5c6d86; }
 .message { width: fit-content; max-width: 93%; margin: 0 0 17px; animation: messageIn .25s var(--ease-out); }
 .speaker { display: flex; justify-content: space-between; gap: 22px; margin-bottom: 6px; padding: 0 2px; font-size: 12px; font-weight: 650; color: #5c6d86; }
-.speaker > span { font-size: 11px; color: #5c6d86; font-variant-numeric: tabular-nums; font-weight: 400; }
+.speaker > span { font-size: 12px; color: #5c6d86; font-variant-numeric: tabular-nums; font-weight: 400; }
 .message p { font-size: 14px; line-height: 1.7; padding: 12px 15px; margin: 0; border-radius: 3px 10px 10px; }
 .assistantMessage p { background: #f1f5ff; color: #344c77; }
 .assistantMessage .speaker { color: var(--blue, #2159e8); }
@@ -105,14 +106,12 @@
 
 /* Short laptop screens cannot show the heading and the start button together: the jump lands at the industry tabs instead. */
 @media (min-width: 781px) and (max-height: 819px) {
-  .section { scroll-margin-top: -245px; }
+  .section { scroll-margin-top: -222px; }
 }
 
 @media (max-width: 780px) {
   .section { padding: 64px 0; scroll-margin-top: -40px; }
   .sectionHeader { display: block; margin-bottom: 28px; }
-  .sectionHeader h2 { letter-spacing: -1.2px; }
-  .sectionHeader p { max-width: 290px; font-size: 14px; }
   .demoBadge { margin-top: 20px; }
   .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .tabs button { flex-direction: column; gap: 6px; padding: 10px 4px; font-size: 12px; min-height: 62px; }
@@ -130,15 +129,18 @@
   .transcriptHeader { padding: 0 24px; height: 56px; }
 }
 
+@media (max-width: 800px) {
+  .section { width: calc(100% - 40px); }
+}
+
 @media (max-width: 380px) {
-  .section { width: calc(100% - 32px); }
   .callPanel { padding: 20px; }
   .callVisualization { gap: 18px; }
   .waveform { gap: 3px; }
   .waveform span { width: 3px; }
   .transcript { padding: 20px 16px; }
   .message { max-width: 96%; }
-  .transcriptFooter { padding: 0 16px; font-size: 11px; }
+  .transcriptFooter { padding: 0 16px; }
 }
 
 /* Reduced motion: the global rule in globals.css stops animations and keeps only colour and fade transitions. */

@@ -2,22 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  ArrowDown,
-  ArrowRight,
-  AudioLines,
-  CalendarDays,
-  Check,
-  Globe2,
-  Headphones,
-  Menu,
-  MessageCircle,
-  Phone,
-  PhoneIncoming,
-  Plus,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, Check, Inbox, Menu, PhoneIncoming, Plus, X } from "lucide-react";
 import AssistantChannels from "../components/AssistantChannels";
 import Brand from "../components/Brand";
 import ConversationDemo from "../components/ConversationDemo";
@@ -33,7 +18,7 @@ const questions = [
   {
     question: "Da li je ovo pravi AI razgovor?",
     answer:
-      "Ovo je interaktivni prikaz sa unapred pripremljenim primerima. Pokazuje kako će iskustvo izgledati. Povezivanje AI modela, telefonskih brojeva i glasova dolazi u narednoj fazi.",
+      "Ne. Razgovori na ovoj strani su unapred napisani i ne koriste AI. U radnom prostoru firme asistent već odgovara pomoću AI modela, ali je to još u fazi testiranja. Telefonski brojevi i glas dolaze kasnije.",
   },
   {
     question: "Mogu li da zadržim svoj broj telefona?",
@@ -43,7 +28,7 @@ const questions = [
   {
     question: "Šta ako asistent nema odgovor?",
     answer:
-      "Predviđeno je da zabeleži pitanje ili ponudi razgovor sa vašim timom. Vi ćete određivati informacije koje asistent koristi i situacije u kojima treba da prepusti razgovor čoveku.",
+      "Asistent je podešen da ne nagađa. Kada odgovora nema u podacima firme, zabeleži ime i broj klijenta i ostavi zahtev vašem timu. Vi određujete koje informacije koristi i kada razgovor prepušta čoveku.",
   },
 ];
 
@@ -77,8 +62,8 @@ export default function Home() {
       <main id="main">
         <section className="hero container" aria-labelledby="hero-heading">
           <div className="hero-copy">
-            <h1 id="hero-heading">Vaš novi asistent.<br /><span>Uvek pri<br className="desktop-break" /> telefonu.</span></h1>
-            <p>Dok ste vi posvećeni poslu, aisistent je tu za vaše klijente. Pozivi, pitanja i dogovori — sve počinje dobrim razgovorom.</p>
+            <h1 id="hero-heading">Vaš novi asistent.<br /><span>Uvek pri telefonu.</span></h1>
+            <p>Odgovara klijentima iz podataka o vašem poslu. Kada nešto ne zna, uzme ime i broj i ostavi zahtev vašem timu.</p>
             <div className="hero-actions">
               <a className="button button-blue button-large" href="#demo">Isprobajte demo <ArrowRight size={19} aria-hidden="true" /></a>
               <a className="text-link" href="#how-it-works">Kako radi? <ArrowDown size={16} aria-hidden="true" /></a>
@@ -86,77 +71,63 @@ export default function Home() {
             <div className="hero-note"><Check size={15} aria-hidden="true" /> Bez registracije <span /> Interaktivni demo</div>
           </div>
 
-          <div className="hero-art" aria-label="Ilustracija AI asistenta i primera razgovora">
-            <div className="orbit orbit-one" aria-hidden="true" />
-            <div className="orbit orbit-two" aria-hidden="true" />
-            <div className="orbit orbit-three" aria-hidden="true" />
-            <div className="orb-shadow" aria-hidden="true" />
-            <div className="voice-orb" aria-hidden="true">
-              <div className="orb-inner" />
-              <div className="orb-highlight" />
-              <div className="orb-wave">
-                {Array.from({ length: 7 }, (_, index) => <i key={index} />)}
-              </div>
-            </div>
-            <div className="language-chip"><span className="status-dot" /> Priča vašim jezikom</div>
-            <div className="floating-question"><MessageCircle size={16} aria-hidden="true" /><span>„Imate li slobodan termin?“</span></div>
+          {/* What the product does in one look: a call, then the request it leaves for the team. */}
+          <figure className="hero-product">
             <div className="hero-call">
-              <div className="hero-call-top">
-                <span className="call-symbol"><PhoneIncoming size={19} aria-hidden="true" /></span>
-                <div><strong>Vaš aisistent</strong><span>Primer dolaznog poziva</span></div>
-                <span className="call-time">00:12</span>
+              <div className="hero-call-head">
+                <span className="hero-call-icon"><PhoneIncoming size={18} aria-hidden="true" /></span>
+                <div><strong>Dolazni poziv</strong><span>Studio Mila · danas, 10:42</span></div>
+                <span className="hero-call-time">1 min 12 s</span>
               </div>
-              <p>„Dobar dan! Rado ću vam pomoći.<br />Koji termin bi vam odgovarao?“</p>
-              <div className="call-bottom"><div className="small-wave" aria-hidden="true">{Array.from({ length: 24 }, (_, index) => <i key={index} />)}</div><span>Tu je za vaše klijente</span></div>
+              <ol className="hero-lines">
+                <li className="hero-line-assistant"><span>Asistent</span>Dobar dan, Studio Mila. Ja sam AI asistent salona. Kako mogu da pomognem?</li>
+                <li className="hero-line-caller"><span>Klijent</span>Imate li slobodan termin za šišanje u sredu?</li>
+                <li className="hero-line-assistant"><span>Asistent</span>Slobodno je u 16:30 ili u 18:00. Ostavite mi ime i broj, a iz salona će vam potvrditi termin.</li>
+              </ol>
             </div>
-            <div className="appointment-chip"><span><Check size={15} aria-hidden="true" /></span><div><strong>Jedan dogovor više.</strong><small>Jedna obaveza manje.</small></div></div>
-          </div>
+            <div className="hero-request">
+              <div className="hero-request-head"><Inbox size={17} aria-hidden="true" /><strong>Zahtev za vaš tim</strong><span>Novo</span></div>
+              <dl>
+                <div><dt>Klijent</dt><dd>Ana · 064 xxx xx67</dd></div>
+                <div><dt>Želi</dt><dd>Šišanje, sreda u 16:30</dd></div>
+              </dl>
+            </div>
+            <figcaption>Primer iz demoa. Imena i brojevi su izmišljeni.</figcaption>
+          </figure>
         </section>
 
-        <section className="channels container" aria-label="Planirane mogućnosti asistenta">
-          <p>Jedan asistent.<br /><strong>Mnogo načina da pomogne.</strong></p>
-          <div><Phone size={20} aria-hidden="true" /><span>Pozivi</span></div>
-          <div><MessageCircle size={21} aria-hidden="true" /><span>Poruke</span></div>
-          <div><CalendarDays size={21} aria-hidden="true" /><span>Termini</span></div>
-          <div><Globe2 size={21} aria-hidden="true" /><span>Znanje o vašem poslu</span></div>
-        </section>
+        <div className="demo-section-wrap"><ConversationDemo /></div>
 
         <section className="how-section container" id="how-it-works" aria-labelledby="how-title">
           <div className="section-heading split-heading">
-            <h2 id="how-title">Vaš posao.<br /><span>Njegova sledeća tema.</span></h2>
-            <p>Vi najbolje poznajete svoj posao.<br />Dajte to znanje asistentu koji zna da sasluša.</p>
+            <h2 id="how-title">Kako asistent upoznaje vaš posao</h2>
+            <p>Vi upišete ono što klijenti najčešće pitaju. Asistent odgovara iz toga, a ostalo prepušta vama.</p>
           </div>
-          <div className="steps">
-            <article className="step">
-              <div className="step-visual website-visual"><div className="tiny-browser"><div><i /><i /><i /></div><span><Globe2 size={16} aria-hidden="true" /> vasposao.rs</span><b /><b /><b /></div><span className="step-icon"><Plus size={18} aria-hidden="true" /></span></div>
-              <h3>Upoznajte ga sa poslom</h3>
-              <p>Usluge, radno vreme i odgovori na česta pitanja. Sve što želite da vaši klijenti znaju.</p>
-            </article>
-            <article className="step">
-              <div className="step-visual voice-visual"><div className="voice-lines" aria-hidden="true">{Array.from({ length: 11 }, (_, index) => <i key={index} />)}</div><span className="voice-caption"><AudioLines size={14} aria-hidden="true" /> Ton koji liči na vas</span></div>
-              <h3>Dajte mu svoj karakter</h3>
+          <ol className="steps">
+            <li className="step">
+              <h3>Upišete podatke o poslu</h3>
+              <p>Usluge, radno vreme i odgovori na česta pitanja: sve što želite da klijenti znaju.</p>
+            </li>
+            <li className="step">
+              <h3>Izaberete kako zvuči</h3>
               <p>Smiren i profesionalan ili srdačan i opušten. Vi birate kako vas asistent predstavlja.</p>
-            </article>
-            <article className="step">
-              <div className="step-visual ready-visual"><div className="ready-avatar"><Brand /></div><span className="ready-message"><Check size={14} aria-hidden="true" /> Spreman za razgovor</span></div>
-              <h3>Proverite prvi razgovor</h3>
-              <p>Isprobajte odgovore i prilagodite detalje. Dobar početak pre prvog razgovora sa klijentom.</p>
-            </article>
-          </div>
-          <div className="section-footnote"><Sparkles size={14} aria-hidden="true" /> Ovde možete istražiti primer tog iskustva. Povezivanje vašeg posla dolazi u sledećoj fazi.</div>
+            </li>
+            <li className="step">
+              <h3>Isprobate ga pre klijenata</h3>
+              <p>Razgovarate sa asistentom i prilagodite odgovore pre prvog razgovora sa klijentom.</p>
+            </li>
+          </ol>
+          <p className="section-footnote">Ovde možete istražiti primer tog iskustva. Povezivanje vašeg posla dolazi u sledećoj fazi.</p>
         </section>
 
         <AssistantChannels />
 
-        <div className="demo-section-wrap"><ConversationDemo /></div>
-
         <section className="workspace-section container" id="possibilities" aria-labelledby="workspace-title">
-          <div className="section-heading centered-heading">
-            <h2 id="workspace-title">Svaki razgovor.<br /><span>Sve na svom mestu.</span></h2>
-            <p>Bez traženja beležaka i preslušavanja svega.<br />Pogledajte kako bi vaš radni dan mogao da izgleda.</p>
+          <div className="section-heading split-heading">
+            <h2 id="workspace-title">Svi razgovori i zahtevi na jednom mestu</h2>
+            <p>Ko je zvao, šta je pitao i šta čeka vaš tim. Bez preslušavanja snimaka.</p>
           </div>
           <DashboardPreview />
-          <div className="workspace-caption"><span><Check size={15} aria-hidden="true" /> Pregled razgovora</span><span><Check size={15} aria-hidden="true" /> Jasni sažeci</span><span><Check size={15} aria-hidden="true" /> Vaša baza znanja</span></div>
           <div className="workspace-cta">
             <Link className="text-link text-link-accent" href="/onboarding/">Podesite svog asistenta <ArrowRight size={16} aria-hidden="true" /></Link>
             <Link className="text-link" href="/workspace/?primer">Otvorite demo radni prostor <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -164,14 +135,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="human-section container">
-          <div className="human-mark" aria-hidden="true"><Headphones size={46} strokeWidth={1.3} aria-hidden="true" /><span><Phone size={17} aria-hidden="true" /></span></div>
-          <div><h2>Tehnologija koja zna<br />kada je potreban čovek.</h2><p>Za jednostavna pitanja tu je asistent. Za važne razgovore — vaš tim. Vi određujete granicu.</p></div>
-          <a className="text-link" href="#demo">Pogledajte primer <ArrowRight size={18} aria-hidden="true" /></a>
+        <section className="human-section container" aria-labelledby="human-title">
+          <h2 id="human-title">Kada asistent ne zna odgovor, javlja vašem timu</h2>
+          <p>Ako pitanja nema u vašim podacima, asistent je podešen da ne nagađa. Zabeleži ime i broj klijenta i ostavi zahtev u Razgovorima, gde ga neko iz tima preuzme i označi kao urađen.</p>
         </section>
 
         <section className="faq-section container" id="questions" aria-labelledby="faq-title">
-          <div className="faq-intro"><h2 id="faq-title">Dobra pitanja.<br /><span>Jasni odgovori.</span></h2><p>Još malo o demou i ideji<br />iza vašeg budućeg asistenta.</p></div>
+          <div className="faq-intro"><h2 id="faq-title">Česta pitanja</h2><p>O demou i o onome što tek dolazi.</p></div>
           <div className="faq-list">
             {questions.map((item, index) => (
               <details key={item.question} open={index === 0}>
@@ -183,12 +153,12 @@ export default function Home() {
         </section>
 
         <section className="closing-section" aria-labelledby="closing-title">
-          <div className="closing-orbit" aria-hidden="true" />
           <div className="container closing-content">
-            <Brand light />
-            <h2 id="closing-title">Manje „javiću se kasnije“.<br />Više vremena za vaš posao.</h2>
-            <a className="button button-white button-large" href="#demo">Isprobajte demo <ArrowRight size={19} aria-hidden="true" /></a>
-            <p>Vaš sledeći dobar razgovor počinje ovde.</p>
+            <div>
+              <h2 id="closing-title">Pogledajte kako bi asistent razgovarao sa vašim klijentima</h2>
+              <p>Kratka tekstualna simulacija za salon, ordinaciju, auto-servis ili restoran. Bez prijave.</p>
+            </div>
+            <a className="button button-blue button-large" href="#demo">Isprobajte demo <ArrowRight size={19} aria-hidden="true" /></a>
           </div>
         </section>
       </main>
