@@ -1,5 +1,10 @@
 # Claude handoff
 
+Latest checkpoint (2026-12-22, account deletion and handover): a colleague takes over the user's part (accounts, dashboards, merges, migrations). Start with "Handover to a colleague" at the top of `docs/HANDOFF.md`, and give them those steps in plain Serbian when they arrive.
+- People delete their own account on `/account/` (migration 0014, `lib/db/account-deletion.ts`), and the activity log is kept 365 days (migration 0015). Both are on the branch until merged, and the migrations are not applied on Supabase yet.
+- `lib/auth/identity-deletion.ts` is the only code that calls Auth0's Management API. It is off until `AUTH0_MANAGEMENT_CLIENT_ID` and `AUTH0_MANAGEMENT_CLIENT_SECRET` are set, for an application with only `delete:users` (runbook "Account deletion", R27).
+- Vercel deploys a merge before its migration is applied: wrap calls to new database functions that existing pages or jobs need in `untilMigrated` (`lib/db/missing-migration.ts`).
+
 Latest checkpoint (2026-12-07): the user pulled `main` and applied migrations 0012 and 0013 on Supabase. The voice accounts wait for budget ("in the coming days"), so no real call has been made. `docs/launch-readiness.md` is the checklist for real customers and the public launch, and it is to be kept current:
 - the privacy policy, terms, data processing agreement, data inventory and questions exist only as drafts for the lawyer (2026-12-07, R26). The user keeps them outside the repository, because the repository is public (decision 2026-12-22):
   - never commit them or their text here; `docs/legal/` is in `.gitignore`;
