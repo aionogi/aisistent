@@ -22,16 +22,16 @@ Updated: 2026-12-22.
   - for public launch: no social preview image, sitemap or robots file (the site is `noindex` on purpose), and no analytics;
   - performance: the content jumps when the workspace and onboarding load (CLS about 0.2).
 - **Design changes (2026-12-07).** After hearing the proposals, the user chose 1–5 and 7, and they are applied (see "Design changes chosen by the user" below). Proposal 6 waits for the legal texts.
-- **Legal drafts (2026-12-07).** At the user's choice, [docs/legal/](legal/README.md) has Serbian drafts for the lawyer:
+- **Legal drafts (2026-12-07).** At the user's choice, there are Serbian drafts for the lawyer. Since 2026-12-22 the user keeps them outside the repository, which is public:
   - a data inventory from the code;
   - a privacy policy;
   - terms of use;
   - a data processing agreement;
   - 18 questions.
 
-  Nothing is published, and the site links to none of them until the lawyer approves.
+  The site shows and links to none of them until the lawyer approves.
 - **User's next steps:**
-  - send `docs/legal/` to the lawyer;
+  - send the legal drafts (files kept outside the repository) to the lawyer;
   - check the Auth0 settings (runbook "Auth0 sign-in protection");
   - create the voice accounts when the budget allows;
   - find a lawyer for R23, R25 and R26.
@@ -508,7 +508,14 @@ Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILES
 
 ### Legal drafts for the lawyer (2026-12-07)
 
-**What was written.** At the user's choice (option 1 of the next steps), [docs/legal/](legal/README.md) holds five Serbian drafts and an English README. Nothing is published. There is no app change.
+**What was written.** At the user's choice (option 1 of the next steps), there are five Serbian drafts and an English README. They were first committed to `docs/legal/` on the working branch, although the repository is public. On 2026-12-22 the user chose to take them out of the repository, and they got the files. `docs/legal/` is now ignored by git. There is no app change.
+
+**After the lawyer approves.** The agent takes the approved texts from the user and:
+- fills in the company data;
+- builds the `/privatnost/` and `/uslovi/` pages;
+- adds links in the footer, the sign-in path, the website chat and the help chat (design proposal 6);
+- records the version and time of acceptance when a firm is created;
+- adds a field for the firm's own privacy notice link in the chat settings.
 
 **The data inventory** was built from:
 - the migrations (every table and column with personal data);
