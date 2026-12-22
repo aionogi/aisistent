@@ -8,8 +8,8 @@
 .brandLink :global(.brand) svg { width: 27px; height: 27px; margin-right: 6px; }
 .topbarTitle { display: flex; align-items: center; gap: 12px; min-width: 0; padding-left: 20px; border-left: 1px solid var(--line); }
 .topbarTitle strong { font-size: 14px; font-weight: 700; white-space: nowrap; }
-.exampleBadge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: 11px; font-weight: 600; color: var(--secondary-text); white-space: nowrap; }
-.exampleBadge > span { width: 5px; height: 5px; border-radius: 50%; background: #6f86ad; }
+.exampleBadge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; font-weight: 600; color: var(--secondary-text); white-space: nowrap; }
+.exampleBadge > span { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #6f86ad; }
 .exitLink { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border-control); border-radius: 8px; color: var(--ink); font-size: 13px; font-weight: 700; }
 .exitLink:hover { background: #f3f6fd; }
 
@@ -63,8 +63,9 @@ a.stepLink:hover { border-color: #c5d3ee; color: var(--ink); }
   .brandLink :global(.brand) svg { width: 24px; height: 24px; margin-right: 4px; }
   .topbarTitle { padding-left: 0; border-left: 0; }
   .topbarTitle strong { display: none; }
-  .exampleBadge { font-size: 10px; padding: 4px 6px; }
-  .exitLink { padding: 8px 10px; min-width: 40px; }
+  /* On the narrowest phones the badge wraps instead of sliding under the exit button. */
+  .exampleBadge { padding: 4px 6px; white-space: normal; line-height: 1.35; }
+  .exitLink { flex-shrink: 0; justify-content: center; padding: 8px 10px; min-width: 44px; min-height: 44px; }
   .exitLink span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .stepper { width: calc(100% - 32px); margin-top: 16px; }
   .stepCount { display: block; margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--ink); }

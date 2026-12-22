@@ -1,18 +1,13 @@
 # Development handoff
 
-Updated: 2026-12-09.
+Updated: 2026-12-22.
 
 ## Current objective
 
 **Design critique and quick fixes (2026-12-09):**
 - **The critique.** At the user's request: an impeccable critique of the site, with the Emil Kowalski animation skills and the taste skill. The landing scored 26/36 on Nielsen's heuristics (72 %, "Good"), with findings F1–F16.
 - **Quick fixes applied.** The user approved the fixes that keep the look: the demo jump (F2), the misleading icons (F3, F4), contrast, 44 px tap targets on phones, and the motion fixes. See "Quick design fixes from the critique" below.
-- **Next: the hero (F1).** It waits for the user's choice of direction, from these options:
-  - a short call simulation with the request it creates;
-  - a "missed call → request for the team" card;
-  - keep the orb, calmer.
-
-  The copy (F5–F7, F12) and the empty demo workspace (F9) also wait for the user.
+- **The rest of the critique is applied (2026-12-22).** The user asked for all remaining findings except those that do no good, with efficiency, accessibility, UI/UX standards and fewer template looks as the goals. The landing is rebuilt around the product, and the demo workspace opens with its example. See "Landing rebuild after the critique" below.
 
 **Where we stopped (2026-12-07):**
 - **Main is current on the user's computer.** PR [aionogi/aisistent#9](https://github.com/aionogi/aisistent/pull/9) (voice test call) is merged. The user pulled `main` and ran `npm run migrate:supabase`, which applied migrations 0012 and 0013 on Supabase.
@@ -404,6 +399,48 @@ Sign-in with the real Auth0 tenant on this computer: `npm run dev:auth0` starts 
 Read [PRODUCT.md](../PRODUCT.md) for current requirements, [MILESTONES.md](MILESTONES.md) for acceptance criteria, and [security-and-billing.md](architecture/security-and-billing.md) before adding protected data or payment features. The older [Serbian plan](../ai-asistent-plan.md) contains future proposals; its planned monorepo structure is not the current file tree.
 
 ## Verification record
+
+### Landing rebuild after the critique (2026-12-22)
+
+**Why.** The user asked to apply everything left from the critique of 2026-12-08, except what is not needed or would make the site worse. A first version from 2026-12-09 was lost with its container before it was committed; this is the second build of the same plan, committed in parts.
+
+**The landing (`app/page.tsx`, `app/globals.css`):**
+
+- **Hero (F1, F14).** A product card replaces the orb: a short call, then the request it leaves for the team. The assistant says it is an AI and leaves the final confirmation to the salon. The names and the masked number are labeled as invented. The lines rise in once and stop; nothing loops.
+- **Order.** Hero, simulation, how it works, channels, workspace, handoff to the team, questions, closing.
+- **Copy (F5-F7, F12).** Slogans became plain statements of what happens. The FAQ says that the page's conversations are pre-written, that the firm workspace already answers with an AI model in testing, and that phone numbers and voice come later.
+- **Channels.** "Chat za sajt" is "U testiranju"; WhatsApp and email are "Planirano"; the violet accent and the duplicate transcript link are gone.
+- **One system.** One heading pattern, one button shape, the same page edges for every block (1140px), a plain header bar, and a light closing band. `--text` (`#4a5670`, 7.4:1) is the color of paragraphs.
+
+**The demo workspace (F8, F9):**
+
+- `/workspace/?primer`, the landing's link, loads the full example into an empty tab. A started draft is never replaced. Demo only.
+- The sidebar card and the checklist count the same five steps as the onboarding.
+
+**Accessibility, landing and app:**
+
+- The keyboard focus outline was about 2:1 in the app and 2.5-3:1 on the landing. `--focus-ring` is now `#4676ee`, at least 3.7:1 on the light surfaces, and every outline uses it.
+- No text is smaller than 12px in any stylesheet (it was 10-11px in badges, chips and small labels). On 320px phones the onboarding badge wraps, and its exit button is 44px.
+
+**Rejected on purpose:**
+
+- F16, a current-section mark in the header: the header scrolls away with the page.
+- F15, the empty area under the setup panel: one clear task is fine there.
+- The taste skill's own layout rules: a picture and scroll effects in every section, 120px margins, 280 words for the whole page, 7:1 for small notes.
+
+**Checks:**
+
+- `npm run typecheck`; 306/306 (175 unit, 131 database) and 36/36 HTTP tests, as the `nobody` user; `npm run build`.
+- **The demo jump** at the eight sizes of the previous record: the start button is on screen on all of them. The short-screen offset is now -222px.
+- **Tap targets:** none under 44px at 390 and 320px, with the phone menu open. **Keyboard:** every tab stop of the landing is on screen with a 3px outline, at 1440 and 390px.
+- **Overflow and overlap:** none at 320, 360 and 390px on the home page, the onboarding and the demo workspace. No console errors.
+- **Lighthouse 13.7:** desktop 100/100/100/60, mobile 97/100/100/60 (95 in an earlier run; blocking time varies in this container). LCP 1.1 s, CLS 0.006 on mobile. SEO is 60 because of `noindex`, which is intended.
+- **impeccable 4.13.4 on the home page:** 2 findings at 1440 and at 390px (15 and 23 before, with an older version). Both are chat bubbles drawn inside a panel.
+- **taste-skill checker** (the version of 2026-12-22): 44 FAIL and 20 WARN at 1440, 32 and 14 at 390. It has more checks than on 2026-12-09, so the numbers cannot be compared. Three findings were real and are fixed: the focus contrast, a heading cut by the first screen at 1440x900, and a heading on three lines. Its "focus on something you cannot see" findings are false (see Keyboard above). It ran before those fixes and was not repeated.
+
+**Not run:** `npm run test:recovery` (no database change); a screen reader; the live site.
+
+**Next:** proposal 6 (social image, legal footer links) still waits for the lawyer.
 
 ### Quick design fixes from the critique (2026-12-09)
 
