@@ -50,7 +50,7 @@ before(async () => {
     });
   });
   await new Promise<void>((resolve) => reportingServer.listen(REPORTING_PORT, "127.0.0.1", resolve));
-  stack = await startLocalAuthStack({ appPort: 4391, issuerPort: 4491, quiet: true, cronSecret: CRON_SECRET, sentryDsn: `http://testkey@127.0.0.1:${REPORTING_PORT}/1`, emailApiUrl: `http://127.0.0.1:${EMAIL_PORT}`, assistantApiUrl: assistantMock.url, voice: true });
+  stack = await startLocalAuthStack({ appPort: 4391, issuerPort: 4491, quiet: true, cronSecret: CRON_SECRET, sentryDsn: `http://testkey@127.0.0.1:${REPORTING_PORT}/1`, emailApiUrl: `http://127.0.0.1:${EMAIL_PORT}`, assistantApiUrl: assistantMock.url, voice: true, deletableIdentities: ["mock|odlazi"] });
 }, { timeout: 180_000 });
 after(async () => {
   await stack?.stop();
@@ -764,6 +764,70 @@ test("signing out everywhere ends every session of that user and no one else's",
   assert.deepEqual(rows, [{ target: "2" }]);
 });
 
+test("deleting the account needs MFA and the repeated address, ends every session, and removes the sign-in identity", async () => {
+  const subject = "mock|odlazi";
+  const signIn = "/auth/login?returnTo=/account/&login_hint=odlazi@example.test";
+  const laptop = new Browser();
+  const phone = new Browser();
+  await laptop.get(signIn);
+  await phone.get(signIn);
+  const userId = await userIdFor(subject);
+  const exists = async () => (await stack.db.admin.query("SELECT 1 FROM app.users WHERE id = $1", [userId])).rowCount === 1;
+  const page = await laptop.get("/account/");
+  assert.match(page.body, /Za potvrdu upišite: (<!-- -->)?odlazi@example\.test/);
+  assert.match(page.body, /Briše se i vaša prijava kod servisa Auth0/);
+
+  // The only owner is told which firm holds the account back, and the server refuses the form too.
+  const organizationId = await createOrganization(stack.db.appPool, userId, "Firma koja ostaje");
+  const blocked = await laptop.get("/account/");
+  assert.match(blocked.body, /jer ste jedini vlasnik/);
+  assert.ok(blocked.body.includes(`href="/org/${organizationId}/team/"`));
+  assert.doesNotMatch(blocked.body, /id="confirm-account"/);
+  const refused = await laptop.post("/account/", nativeForm(page.body, "confirm-account", { confirmation: "odlazi@example.test" }));
+  assert.match(refused.body, /Jedini ste vlasnik bar jedne firme/);
+  assert.ok(await exists());
+  const colleague = await provisionUser(stack.db.appPool, { subject: "mock|account-colleague", email: "account-colleague@example.test", displayName: "Colleague" });
+  await stack.db.admin.query("INSERT INTO app.memberships (organization_id, user_id, role) VALUES ($1, $2, 'owner')", [organizationId, colleague]);
+
+  const wrong = await laptop.post("/account/", nativeForm(page.body, "confirm-account", { confirmation: "ana@example.test" }));
+  assert.match(wrong.body, /Potvrda se ne poklapa/);
+  assert.ok(await exists());
+
+  stack.user.mfa = false;
+  try {
+    const withoutMfa = new Browser();
+    await withoutMfa.get(signIn);
+    const view = await withoutMfa.get("/account/");
+    assert.match(view.body, /Za brisanje naloga potrebna je prijava sa dvofaktorskom potvrdom/);
+    assert.doesNotMatch(view.body, /id="confirm-account"/);
+    const denied = await withoutMfa.post("/account/", nativeForm(page.body, "confirm-account", { confirmation: "odlazi@example.test" }));
+    assert.match(denied.body, /Za brisanje naloga potrebna je prijava sa dvofaktorskom potvrdom/);
+    assert.ok(await exists());
+  } finally {
+    stack.user.mfa = true;
+  }
+
+  const deleted = await laptop.post("/account/", nativeForm(page.body, "confirm-account", { confirmation: " Odlazi@Example.test " }));
+  assert.equal(deleted.response.status, 303);
+  assert.equal(deleted.response.headers.get("location"), "/account/?status=account-deleted");
+  assert.ok(!(await exists()));
+  assert.equal((await stack.db.admin.query("SELECT 1 FROM app.auth_sessions WHERE subject = $1", [subject])).rowCount, 0);
+  assert.equal((await stack.db.admin.query("SELECT 1 FROM app.organizations WHERE id = $1", [organizationId])).rowCount, 1, "the firm stays");
+
+  const farewell = await laptop.get("/account/?status=account-deleted");
+  assert.match(farewell.body, /Nalog je obrisan/);
+  assert.match(farewell.body, /href="\/auth\/logout"/);
+  assert.doesNotMatch(farewell.body, /href="\/auth\/login/);
+  assert.match((await phone.get("/account/")).body, /Prijavite se/, "the other device is signed out");
+  assert.ok(!(await exists()), "an old cookie does not bring the account back");
+
+  // Runs after the response.
+  const waiting = async () => (await stack.db.admin.query("SELECT 1 FROM app.identity_deletions")).rowCount;
+  for (let attempt = 0; attempt < 50 && await waiting(); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(await waiting(), 0);
+  assert.deepEqual(stack.deletedIdentities, [subject]);
+});
+
 test("stored conversations appear for members, stay private to the organization, and only owners or admins delete them", async () => {
   const owner = new Browser();
   await owner.get("/auth/login?returnTo=/account/");
@@ -895,7 +959,7 @@ test("the daily cleanup route runs only with the cron secret and reports counts 
   assert.equal(accepted.status, 200);
   const body = await accepted.json() as Record<string, unknown>;
   assert.equal(body.result, "success");
-  assert.deepEqual(Object.keys(body).sort(), ["conversations", "invitations", "passes", "rateLimits", "reachedPassLimit", "result", "sessions"]);
+  assert.deepEqual(Object.keys(body).sort(), ["auditEvents", "conversations", "identities", "identitiesWaiting", "invitations", "passes", "rateLimits", "reachedPassLimit", "result", "sessions"]);
   assert.ok((body.rateLimits as number) >= 1);
   assert.equal((await stack.db.admin.query("SELECT 1 FROM app.rate_limit_buckets WHERE expires_at < now()")).rowCount, 0);
 });

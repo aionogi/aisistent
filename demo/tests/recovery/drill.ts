@@ -53,7 +53,7 @@ export type DrillReport = {
 };
 
 /** Changes after the snapshot that a restore would undo, so they must be reapplied before reopening traffic. */
-export const RECONCILE_ACTIONS = ["invitation.accept", "invitation.revoke", "member.leave", "member.remove", "member.role_change", "organization.delete", "conversation.delete"];
+export const RECONCILE_ACTIONS = ["invitation.accept", "invitation.revoke", "member.leave", "member.remove", "member.role_change", "organization.delete", "conversation.delete", "account.delete"];
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const RLS_TABLES = ["users", "organizations", "memberships", "assistant_configs", "knowledge_entries", "audit_events", "invitations"];
@@ -240,6 +240,7 @@ export async function runRestoreDrill(options: DrillOptions): Promise<{ report: 
     await expectRejects(target.appPool.query("ALTER TABLE app.knowledge_entries DISABLE ROW LEVEL SECURITY"), /must be owner/, "Turning off row-level security");
     await expectRejects(target.appPool.query("SELECT 1 FROM app.auth_sessions"), /permission denied/, "Reading sessions directly");
     await expectRejects(target.appPool.query("SELECT 1 FROM app.rate_limit_buckets"), /permission denied/, "Reading request limits directly");
+    await expectRejects(target.appPool.query("SELECT 1 FROM app.identity_deletions"), /permission denied/, "Reading waiting identity removals directly");
     for (const table of RLS_TABLES) {
       if ((await target.appPool.query(`SELECT 1 FROM app.${table}`)).rowCount) throw new DrillError(`app.${table} returned rows without a signed-in user.`);
     }

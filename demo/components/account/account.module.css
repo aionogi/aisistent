@@ -40,6 +40,11 @@
 .sessions span { font-size: 12px; line-height: 1.6; color: var(--secondary-text); }
 .sessionForm { display: grid; gap: 12px; justify-items: start; }
 .submit { justify-self: start; }
+.dangerCard { border-color: #f0c9c4; }
+.deleteForm { display: grid; gap: 14px; justify-items: start; max-width: 460px; }
+.deleteForm > div { width: 100%; }
+.blockingOrganization { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 10px 10px 16px; }
+.blockingLinks { display: flex; gap: 8px; }
 
 /* The bottom padding keeps the note clear of the fixed help button. */
 .footer { width: min(880px, calc(100% - 48px)); margin: 0 auto; padding: 0 0 88px; font-size: 12px; line-height: 1.6; color: var(--secondary-text); }
